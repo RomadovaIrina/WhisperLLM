@@ -1,0 +1,67 @@
+{
+ "meta": {
+  "recording": "fleurs_ru_60min.wav: фразы google/fleurs@70bb2e84b976b7e960aa89f1c648e09c59f894dd (ru_ru, test, по порядку имён файлов) + 1 с паузы между ними",
+  "audio_seconds": 3925.5,
+  "model": "base",
+  "whisper": "faster-whisper, CPU, int8, beam 5, язык ru",
+  "chunks": "VAD Silero, паузы от 0.5 с, куски до 120 с",
+  "hardware": {
+   "cpu": "Intel(R) Core(TM) Ultra 7 155H",
+   "physical_cores": 16,
+   "logical_cores": 22,
+   "ram_gb": 31.5,
+   "os": "Windows-11-10.0.26300-SP0",
+   "python": "3.12.15"
+  }
+ },
+ "runs": [
+  {
+   "mode": "sequential",
+   "workers": 1,
+   "threads_per_worker": 4,
+   "elapsed_seconds": 471.10470150003675,
+   "audio_seconds": 3925.46,
+   "peak_memory_mb": 3088.87890625,
+   "processes": 1,
+   "segments": 937,
+   "wer": 0.22561887356703772,
+   "rtf": 0.12001261036923998
+  },
+  {
+   "mode": "parallel",
+   "workers": 1,
+   "threads_per_worker": 4,
+   "elapsed_seconds": 584.6259298000368,
+   "audio_seconds": 3925.46,
+   "peak_memory_mb": 1053.06640625,
+   "processes": 2,
+   "segments": 720,
+   "wer": 0.23193221465359695,
+   "rtf": 0.14893182704703062
+  },
+  {
+   "mode": "parallel",
+   "workers": 2,
+   "threads_per_worker": 4,
+   "elapsed_seconds": 287.7364671000396,
+   "audio_seconds": 3925.46,
+   "peak_memory_mb": 1094.23046875,
+   "processes": 3,
+   "segments": 720,
+   "wer": 0.23193221465359695,
+   "rtf": 0.07330006345754117
+  },
+  {
+   "mode": "parallel",
+   "workers": 4,
+   "threads_per_worker": 4,
+   "elapsed_seconds": 255.21516790002352,
+   "audio_seconds": 3925.46,
+   "peak_memory_mb": 1746.703125,
+   "processes": 5,
+   "segments": 720,
+   "wer": 0.23193221465359695,
+   "rtf": 0.06501535307964507
+  }
+ ]
+}
