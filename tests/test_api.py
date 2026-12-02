@@ -10,40 +10,16 @@ import respx
 from fastapi.testclient import TestClient
 
 from voice.api.app import create_app
-from voice.audio.convert import AudioConversionError
 from voice.config import Settings
-from voice.pipeline import Progress
 from voice.transcript import db
 from voice.transcript.models import Segment
 
-from .conftest import LLM_URL, FakeLLM
+from .conftest import LLM_URL, FakeLLM, fake_transcriber
 
 
 @pytest.fixture
 def settings(tmp_path: Path) -> Settings:
     return Settings(db_path=tmp_path / "voice.db", embedding_model="", max_upload_mb=1)
-
-
-def fake_transcriber(
-    file: Path,
-    settings: Settings,
-    model: str | None,
-    language: str | None,
-    workers: int | None,
-    on_progress: Progress | None,
-) -> list[Segment]:
-    if file.read_bytes() == b"not audio":
-        raise AudioConversionError("Invalid data found")
-    if file.read_bytes() == b"crash":
-        raise RuntimeError("модель упала")
-    if on_progress:
-        on_progress(1, 2)
-        on_progress(2, 2)
-    return [
-        Segment(0.0, 5.0, "Привет, сегодня обсудим погоду."),
-        Segment(5.0, 50.0, "Завтра обещают дождь и сильный ветер."),
-        Segment(50.0, 90.0, f"Модель {model}, язык {language}, процессов {workers}."),
-    ]
 
 
 @pytest.fixture
@@ -229,3 +205,23 @@ def test_llm_server_down_is_502(settings: Settings, transcript_id: int) -> None:
 def test_openapi_docs(client: TestClient) -> None:
     paths = client.get("/openapi.json").json()["paths"]
     assert {"/transcribe", "/jobs/{job_id}", "/transcripts/{transcript_id}/ask"} <= set(paths)
+
+
+def test_audio_fragment(client: TestClient) -> None:
+    done = wait_job(client, str(upload(client)["id"]))
+    tid = done["transcript_id"]
+    full = client.get(f"/transcripts/{tid}/audio")
+    assert full.status_code == 200
+    assert full.headers["content-type"] == "audio/wav"
+    part = client.get(f"/transcripts/{tid}/audio", params={"start": 0.5, "end": 1.5})
+    assert len(part.content) == 44 + 16000 * 2  # заголовок WAV + 1 секунда int16
+    assert client.get("/transcripts/42/audio").status_code == 404
+
+
+def test_ui_is_mounted(settings: Settings, llm: FakeLLM) -> None:
+    app = create_app(settings, llm=llm, transcriber=fake_transcriber, ui=True)
+    with TestClient(app) as client:
+        root = client.get("/", follow_redirects=False)
+        assert root.status_code == 307
+        assert root.headers["location"] == "/ui"
+        assert client.get("/ui/").status_code == 200

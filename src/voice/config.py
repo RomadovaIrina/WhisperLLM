@@ -41,6 +41,8 @@ class Settings(BaseSettings):
 
     # Хранилище
     db_path: Path = Path("data/voice.db")
+    # WAV каждой записи (16 кГц, моно; час — около 115 МБ): из него проигрываются фрагменты
+    audio_dir: Path = Path("data/audio")
 
     # HTTP API (voice serve)
     api_host: str = "127.0.0.1"  # 0.0.0.0 — принимать запросы с других машин (нужно в Docker)

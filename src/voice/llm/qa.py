@@ -59,7 +59,9 @@ def clean(text: str, drop_times: bool = False) -> str:
     неверное время, а правильное код подставит сам. В ответах и задачах время не трогаем:
     это может быть «на 07:50 говорили...» или срок «к 12:00».
     """
-    text = re.sub(r"^\s*(ответ|answer)\s*:\s*", "", text.strip(), flags=re.IGNORECASE)
+    # Qwen-1.5B иногда повторяет вопрос из промпта: «Вопрос: ... (пустая строка) Ответ: ...»
+    text = re.sub(r"^\s*(вопрос|question)\s*:[^\n]*\n+", "", text.strip(), flags=re.IGNORECASE)
+    text = re.sub(r"^\s*(ответ|answer)\s*:\s*", "", text, flags=re.IGNORECASE)
     text = re.sub(r"^\s*(?:[-*•]|\d+[.)])\s*", "", text)
     if drop_times:
         text = re.sub(rf"\[?{TIME_RE.pattern}(?:\s*-\s*{TIME_RE.pattern})?\]?", "", text)

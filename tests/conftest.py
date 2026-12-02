@@ -7,7 +7,10 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+from voice.audio.convert import AudioConversionError
+from voice.config import Settings
 from voice.llm.embeddings import Vectors
+from voice.pipeline import Progress
 from voice.transcript.models import Segment
 
 
@@ -132,3 +135,39 @@ class FakeEmbedder:
             v = v + 1e-3  # чтобы не было нулевых векторов
             rows.append(v / np.linalg.norm(v))
         return np.stack(rows)
+
+
+def write_wav(path: Path, seconds: float) -> None:
+    """Тишина в WAV 16 кГц моно — как то, что сохраняет pipeline для прослушивания."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with wave.open(str(path), "wb") as f:
+        f.setnchannels(1)
+        f.setsampwidth(2)
+        f.setframerate(16000)
+        f.writeframes(bytes(2 * int(16000 * seconds)))  # нули — тишина
+
+
+def fake_transcriber(
+    file: Path,
+    settings: Settings,
+    model: str | None,
+    language: str | None,
+    workers: int | None,
+    on_progress: Progress | None,
+    keep_wav: Path | None = None,
+) -> list[Segment]:
+    """Подмена pipeline.transcribe_file: по содержимому файла — успех или ошибка."""
+    if file.read_bytes() == b"not audio":
+        raise AudioConversionError("Invalid data found")
+    if file.read_bytes() == b"crash":
+        raise RuntimeError("модель упала")
+    if on_progress:
+        on_progress(1, 2)
+        on_progress(2, 2)
+    if keep_wav:
+        write_wav(keep_wav, 3)
+    return [
+        Segment(0.0, 5.0, "Привет, сегодня обсудим погоду."),
+        Segment(5.0, 50.0, "Завтра обещают дождь и сильный ветер."),
+        Segment(50.0, 90.0, f"Модель {model}, язык {language}, процессов {workers}."),
+    ]

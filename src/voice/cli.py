@@ -7,7 +7,7 @@ voice summary 1
 voice tasks 1
 voice benchmark wer       (WER tiny/base/small на FLEURS)
 voice benchmark parallel  (1, 2, 4 процесса на часовой записи)
-voice serve               (HTTP API, документация — http://127.0.0.1:8000/docs)
+voice serve               (веб-интерфейс http://127.0.0.1:8000/ui, API — /docs)
 """
 
 import argparse
@@ -22,7 +22,7 @@ from voice.config import Settings, get_settings
 from voice.llm.client import LLMError, llm_from_settings
 from voice.llm.qa import ask, extract_tasks, format_points, summarize
 from voice.log import setup_logging
-from voice.pipeline import get_embedder, transcribe_file
+from voice.pipeline import get_embedder, save_transcript, transcribe_file
 from voice.transcript import db
 from voice.transcript.export import FORMATS, clock, export
 
@@ -59,7 +59,7 @@ def build_parser() -> argparse.ArgumentParser:
         c = commands.add_parser(name, help=f"{help_text} (нужен LLM-сервер)")
         c.add_argument("id", type=int, help="id транскрипта")
 
-    srv = commands.add_parser("serve", help="запустить HTTP API (FastAPI)")
+    srv = commands.add_parser("serve", help="веб-интерфейс (/ui) и HTTP API (/docs)")
     srv.add_argument("--host", default=None, help="по умолчанию — VOICE_API_HOST (127.0.0.1)")
     srv.add_argument("--port", type=int, default=None, help="по умолчанию — VOICE_API_PORT (8000)")
 
@@ -88,15 +88,16 @@ def run_transcribe(args: argparse.Namespace, settings: Settings) -> int:
         logger.error("file not found", extra={"file": str(file)})
         return 1
 
+    wav = settings.audio_dir / "new.wav"
     try:
-        segments = transcribe_file(file, settings, args.model, args.language, args.workers)
+        segments = transcribe_file(
+            file, settings, args.model, args.language, args.workers, keep_wav=wav
+        )
     except AudioConversionError as e:
         logger.error("audio conversion failed", extra={"file": str(file), "error": str(e)})
         return 1
 
-    conn = db.connect(settings.db_path)
-    transcript_id = db.save_transcript(conn, file.name, segments)
-    conn.close()
+    transcript_id = save_transcript(settings, file.name, segments, wav)
     logger.info("saved transcript", extra={"transcript_id": transcript_id})
 
     text = export(segments, args.format, title=file.name)
@@ -175,7 +176,7 @@ def run_serve(args: argparse.Namespace, settings: Settings) -> int:
 
     host, port = args.host or settings.api_host, args.port or settings.api_port
     # log_config=None: uvicorn пишет через наш JSON-логгер, а не через свой формат
-    uvicorn.run(create_app(settings), host=host, port=port, log_config=None)
+    uvicorn.run(create_app(settings, ui=True), host=host, port=port, log_config=None)
     return 0
 
 

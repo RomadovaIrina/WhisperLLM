@@ -23,7 +23,7 @@ from pathlib import Path
 from typing import Annotated, Literal
 
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, Request, UploadFile
-from fastapi.responses import PlainTextResponse
+from fastapi.responses import PlainTextResponse, RedirectResponse, Response
 from pydantic import BaseModel, Field
 
 from voice import __version__
@@ -33,7 +33,15 @@ from voice.llm.client import LLMError, llm_from_settings
 from voice.llm.embeddings import Embedder
 from voice.llm.qa import ChatModel, Point, ask, extract_tasks, summarize
 from voice.llm.windows import Window
-from voice.pipeline import Progress, get_embedder, transcribe_file
+from voice.pipeline import (
+    Progress,
+    audio_path,
+    get_embedder,
+    read_fragment,
+    save_transcript,
+    transcribe_file,
+    wav_bytes,
+)
 from voice.transcript import db
 from voice.transcript.export import FORMATS, export
 from voice.transcript.models import Segment
@@ -158,13 +166,12 @@ class Jobs:
         )
         job = self.get(job_id)
         assert job is not None
+        wav = self.settings.audio_dir / f"job-{job_id}.wav"  # после сохранения станет <id>.wav
         try:
-            segments = self.transcriber(path, self.settings, model, language, workers, progress)
-            conn = db.connect(self.settings.db_path)
-            try:
-                transcript_id = db.save_transcript(conn, job.filename, segments)
-            finally:
-                conn.close()
+            segments = self.transcriber(
+                path, self.settings, model, language, workers, progress, keep_wav=wav
+            )
+            transcript_id = save_transcript(self.settings, job.filename, segments, wav)
             self.update(job_id, status="done", transcript_id=transcript_id)
             logger.info("job done", extra={"job_id": job_id, "transcript_id": transcript_id})
         except AudioConversionError as e:
@@ -175,6 +182,7 @@ class Jobs:
             logger.exception("job crashed", extra={"job_id": job_id})
         finally:
             shutil.rmtree(path.parent, ignore_errors=True)  # временный каталог с загрузкой
+            wav.unlink(missing_ok=True)  # остаётся, только если задача упала
 
     def shutdown(self) -> None:
         self.executor.shutdown(wait=False, cancel_futures=True)
@@ -188,10 +196,12 @@ def create_app(
     llm: ChatModel | None = None,
     transcriber: Transcriber = transcribe_file,
     embedder: Embedder | None = None,
+    ui: bool = False,
 ) -> FastAPI:
     """Собрать приложение. llm, transcriber и embedder подменяются в тестах.
 
     По умолчанию LLM — OpenAI-совместимый сервер из настроек, эмбеддинги — e5 из настроек.
+    ui=True — подключить веб-интерфейс Gradio по адресу /ui (так его запускает voice serve).
     """
     settings = settings or get_settings()
     jobs = Jobs(settings, transcriber)
@@ -290,6 +300,23 @@ def create_app(
         items = [fragment(s) for s in db.get_segments(conn, transcript_id)]
         return Transcript(**vars(info), items=items)
 
+    @app.get(
+        "/transcripts/{transcript_id}/audio",
+        response_class=Response,
+        responses={200: {"content": {"audio/wav": {}}}},
+    )
+    def get_audio(
+        transcript_id: int,
+        start: Annotated[float, Query(ge=0)] = 0.0,
+        end: Annotated[float | None, Query(gt=0, description="пусто — до конца")] = None,
+    ) -> Response:
+        """Запись или её фрагмент [start, end) в WAV: прослушать то, на что ссылается ответ."""
+        wav = audio_path(settings, transcript_id)
+        if not wav.exists():
+            raise HTTPException(404, f"аудио транскрипта {transcript_id} не сохранено")
+        samples = read_fragment(wav, start, end if end is not None else float("inf"))
+        return Response(wav_bytes(samples), media_type="audio/wav")
+
     @app.get("/transcripts/{transcript_id}/export", response_class=PlainTextResponse)
     def export_transcript(
         conn: Conn,
@@ -352,5 +379,17 @@ def create_app(
         """Задачи и поручения из записи (по одному запросу к LLM на каждые ~45 секунд)."""
         segments = load_segments(conn, transcript_id)
         return points_out(extract_tasks(chat_model(), segments, settings.window_seconds))
+
+    if ui:
+        import gradio as gr
+
+        from voice.ui.app import build_ui
+
+        @app.get("/", include_in_schema=False)
+        def root() -> RedirectResponse:
+            return RedirectResponse("/ui")
+
+        blocks = build_ui(settings, llm=llm, transcriber=transcriber, embedder=embedder)
+        app = gr.mount_gradio_app(app, blocks, path="/ui")
 
     return app
