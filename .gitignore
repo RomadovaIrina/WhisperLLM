@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+dist/
+build/
+
+# инструменты
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# секреты и локальные настройки
+.env
+
+# данные: база, аудио, скачанные модели и датасеты
+data/
+models/
+*.db
+*.wav
+*.mp3
+!tests/fixtures/*.wav

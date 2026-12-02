@@ -1,0 +1,6 @@
+WEBVTT
+
+{% for s in segments %}{{ s.start|vtt_time }} --> {{ s.end|vtt_time }}
+{{ s.text }}
+
+{% endfor %}

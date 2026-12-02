@@ -1,0 +1,95 @@
+"""Хранение транскриптов в SQLite и полнотекстовый поиск по ним (FTS5)."""
+
+import sqlite3
+from datetime import UTC, datetime
+from pathlib import Path
+
+from voice.transcript.models import Segment
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS transcripts (
+    id INTEGER PRIMARY KEY,
+    filename TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS segments (
+    id INTEGER PRIMARY KEY,
+    transcript_id INTEGER NOT NULL REFERENCES transcripts(id) ON DELETE CASCADE,
+    start_sec REAL NOT NULL,
+    end_sec REAL NOT NULL,
+    text TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS segments_by_transcript ON segments(transcript_id, start_sec);
+-- полнотекстовый индекс; rowid совпадает с segments.id
+CREATE VIRTUAL TABLE IF NOT EXISTS segments_fts USING fts5(text);
+"""
+
+
+def connect(path: Path | str) -> sqlite3.Connection:
+    """Открыть базу (":memory:" — для тестов) и создать таблицы, если их нет."""
+    if str(path) != ":memory:":
+        Path(path).parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(path)
+    conn.execute("PRAGMA foreign_keys = ON")
+    conn.executescript(SCHEMA)
+    return conn
+
+
+def save_transcript(conn: sqlite3.Connection, filename: str, segments: list[Segment]) -> int:
+    """Сохранить транскрипт, вернуть его id."""
+    with conn:  # одна транзакция: либо всё сохранится, либо ничего
+        cur = conn.execute(
+            "INSERT INTO transcripts (filename, created_at) VALUES (?, ?)",
+            (filename, datetime.now(UTC).isoformat()),
+        )
+        transcript_id = cur.lastrowid
+        assert transcript_id is not None
+        for seg in segments:
+            cur = conn.execute(
+                "INSERT INTO segments (transcript_id, start_sec, end_sec, text) "
+                "VALUES (?, ?, ?, ?)",
+                (transcript_id, seg.start, seg.end, seg.text),
+            )
+            conn.execute(
+                "INSERT INTO segments_fts (rowid, text) VALUES (?, ?)", (cur.lastrowid, seg.text)
+            )
+    return transcript_id
+
+
+def get_segments(conn: sqlite3.Connection, transcript_id: int) -> list[Segment]:
+    rows = conn.execute(
+        "SELECT start_sec, end_sec, text FROM segments WHERE transcript_id = ? ORDER BY start_sec",
+        (transcript_id,),
+    ).fetchall()
+    return [Segment(start=r[0], end=r[1], text=r[2]) for r in rows]
+
+
+def to_fts_query(text: str) -> str:
+    """Превратить текст пользователя в безопасный запрос FTS5: каждое слово — в кавычках.
+
+    Без этого символы вроде ? или - ломают синтаксис запроса.
+    """
+    words = [w.replace('"', '""') for w in text.split()]
+    return " ".join(f'"{w}"' for w in words)
+
+
+def search(
+    conn: sqlite3.Connection, query: str, transcript_id: int | None = None, limit: int = 10
+) -> list[tuple[int, Segment]]:
+    """Найти сегменты, содержащие все слова запроса. Возвращает пары (transcript_id, сегмент)."""
+    fts_query = to_fts_query(query)
+    if not fts_query:
+        return []
+    sql = """
+        SELECT s.transcript_id, s.start_sec, s.end_sec, s.text
+        FROM segments_fts f JOIN segments s ON s.id = f.rowid
+        WHERE segments_fts MATCH ?
+    """
+    params: list[str | int] = [fts_query]
+    if transcript_id is not None:
+        sql += " AND s.transcript_id = ?"
+        params.append(transcript_id)
+    sql += " ORDER BY bm25(segments_fts) LIMIT ?"
+    params.append(limit)
+    rows = conn.execute(sql, params).fetchall()
+    return [(r[0], Segment(start=r[1], end=r[2], text=r[3])) for r in rows]

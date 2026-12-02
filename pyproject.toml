@@ -1,0 +1,81 @@
+[project]
+name = "whisperllm"
+version = "0.1.0"
+description = "Голосовой ассистент: транскрипция аудио (faster-whisper) и ответы на вопросы по транскрипту (LLM)"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "faster-whisper>=1.1",
+    # av 19 убрал аргумент metadata_errors, который использует faster-whisper 1.2
+    "av>=11,<16",
+    "jinja2>=3.1",
+    "pydantic-settings>=2.6",
+    # openai 2+ работает на httpx2, а respx (моки в тестах) умеет подменять только httpx
+    "openai>=1.50,<2",
+    # эмбеддинги multilingual-e5-small (ONNX); всё это уже приходит с faster-whisper,
+    # здесь перечислено явно, потому что код импортирует эти пакеты напрямую
+    "onnxruntime>=1.17",
+    "tokenizers>=0.15",
+    "huggingface-hub>=0.20",
+    "numpy>=1.26",
+]
+
+[project.scripts]
+voice = "voice.cli:main"
+
+[dependency-groups]
+dev = [
+    "jiwer>=3.0",
+    "mypy>=1.13",
+    "pre-commit>=4.0",
+    "psutil>=5.9",
+    "pytest>=8.3",
+    "pytest-cov>=6.0",
+    "respx>=0.21",
+    "ruff>=0.8",
+    "types-psutil>=7.2.2.20261122",
+]
+
+[build-system]
+requires = ["uv_build>=0.8,<1"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "voice"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+# E/F — базовые ошибки, I — порядок импортов, B — частые баги, UP — современный синтаксис,
+# T20 — запрет print (по требованиям курса логируем только через logging)
+select = ["E", "F", "I", "B", "UP", "T20"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["T20"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["src", "tests"]
+
+# у faster-whisper и onnxruntime нет аннотаций типов
+[[tool.mypy.overrides]]
+module = ["faster_whisper", "faster_whisper.*", "onnxruntime", "onnxruntime.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers"
+markers = [
+    "slow: тесты с настоящими моделями (whisper, LLM); в CI не запускаются",
+]
+
+[tool.coverage.run]
+source = ["voice"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 70
+show_missing = true
