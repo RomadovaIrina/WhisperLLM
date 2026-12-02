@@ -7,10 +7,12 @@ voice summary 1
 voice tasks 1
 voice benchmark wer       (WER tiny/base/small на FLEURS)
 voice benchmark parallel  (1, 2, 4 процесса на часовой записи)
+voice benchmark llm       (qwen2.5:1.5b и 3b: вопросы, пересказ, задачи, конспект)
 voice serve               (веб-интерфейс http://127.0.0.1:8000/ui, API — /docs)
 """
 
 import argparse
+import io
 import logging
 import sys
 from collections.abc import Sequence
@@ -22,7 +24,7 @@ from voice.config import Settings, get_settings
 from voice.llm.client import LLMError, llm_from_settings
 from voice.llm.qa import ask, extract_tasks, format_points, summarize
 from voice.log import setup_logging
-from voice.pipeline import get_embedder, save_transcript, transcribe_file
+from voice.pipeline import get_embedder, pending_wav, save_transcript, transcribe_file
 from voice.transcript import db
 from voice.transcript.export import FORMATS, clock, export
 
@@ -78,7 +80,12 @@ def build_parser() -> argparse.ArgumentParser:
     par.add_argument("--minutes", type=float, default=60)
     par.add_argument("--threads", type=int, default=4, help="потоков CTranslate2 на процесс")
     par.add_argument("--no-sequential", action="store_true", help="без прогона без нарезки")
+    par.add_argument("--repeats", type=int, default=3, help="повторов каждого режима (медиана)")
     par.add_argument("--out", type=Path, default=Path("benchmarks"))
+    lm = bench.add_parser("llm", help="LLM на планёрке: вопросы, пересказ, задачи, конспект")
+    lm.add_argument("--models", nargs="+", default=["qwen2.5:1.5b", "qwen2.5:3b"])
+    lm.add_argument("--base-url", default=None, help="по умолчанию — VOICE_LLM_BASE_URL")
+    lm.add_argument("--out", type=Path, default=Path("benchmarks"))
     return parser
 
 
@@ -88,7 +95,7 @@ def run_transcribe(args: argparse.Namespace, settings: Settings) -> int:
         logger.error("file not found", extra={"file": str(file)})
         return 1
 
-    wav = settings.audio_dir / "new.wav"
+    wav = pending_wav(settings)
     try:
         segments = transcribe_file(
             file, settings, args.model, args.language, args.workers, keep_wav=wav
@@ -152,18 +159,29 @@ def run_llm_command(args: argparse.Namespace, settings: Settings) -> int:
     return 0
 
 
-def run_benchmark(args: argparse.Namespace) -> int:
+def run_benchmark(args: argparse.Namespace, settings: Settings) -> int:
     # импорт здесь: модулям замеров нужны jiwer и psutil из dev-зависимостей
     if args.bench == "wer":
         from voice.bench import wer
 
         wer.run(args.models, args.langs, args.n, args.seed, args.threads, args.out)
         sys.stdout.write((args.out / "wer.md").read_text(encoding="utf-8"))
+    elif args.bench == "llm":
+        from voice.bench import llm
+
+        llm.run(args.models, args.base_url or settings.llm_base_url, args.out)
+        sys.stdout.write((args.out / "llm.md").read_text(encoding="utf-8"))
     else:
         from voice.bench import parallel
 
         parallel.run(
-            args.model, args.workers, args.minutes, args.threads, not args.no_sequential, args.out
+            args.model,
+            args.workers,
+            args.minutes,
+            args.threads,
+            not args.no_sequential,
+            args.out,
+            repeats=args.repeats,
         )
         sys.stdout.write((args.out / "parallel.md").read_text(encoding="utf-8"))
     return 0
@@ -180,7 +198,15 @@ def run_serve(args: argparse.Namespace, settings: Settings) -> int:
     return 0
 
 
+def use_utf8_stdout() -> None:
+    """Вывод в файл (voice ... > out.txt) на Windows идёт в кодировке cp1251, и символы вроде
+    «×» или иероглифов в транскрипте роняли команду с UnicodeEncodeError. Пишем всегда UTF-8."""
+    if isinstance(sys.stdout, io.TextIOWrapper):
+        sys.stdout.reconfigure(encoding="utf-8")
+
+
 def main(argv: Sequence[str] | None = None) -> int:
+    use_utf8_stdout()
     settings = get_settings()
     setup_logging(settings.log_level)
     args = build_parser().parse_args(argv)
@@ -192,7 +218,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.command in ("ask", "summary", "tasks"):
         return run_llm_command(args, settings)
     if args.command == "benchmark":
-        return run_benchmark(args)
+        return run_benchmark(args, settings)
     if args.command == "serve":
         return run_serve(args, settings)
     return 1  # сюда не попадём: argparse сам ругается на неизвестную команду

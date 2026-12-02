@@ -1,5 +1,9 @@
 """Замер параллельной транскрипции: 1, 2, 4 процесса на одной и той же часовой записи.
 
+Каждый режим прогоняется repeats раз, режимы чередуются (без нарезки, 1, 2, 4, без нарезки, 1, ...);
+в таблицу идёт медиана времени и разброс. Один прогон ненадёжен: на ноутбуке с P- и E-ядрами
+и фоновыми программами одна и та же транскрипция занимала от 33 до 68 с.
+
 Запись собирается из фраз FLEURS (русский, test) с паузой 1 секунда между ними —
 она воспроизводима, и для неё известен эталонный текст, поэтому заодно видно,
 не портит ли нарезка на куски качество (WER).
@@ -11,10 +15,11 @@
 
 import json
 import logging
+import statistics
 import threading
 import time
 import wave
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 
 import numpy as np
@@ -105,6 +110,7 @@ class Run:
     processes: int
     segments: int
     wer: float
+    times: list[float] = field(default_factory=list)  # время каждого повтора, с
 
     @property
     def rtf(self) -> float:
@@ -144,6 +150,17 @@ def measure(
     return run
 
 
+def combine(repeats: list[Run]) -> Run:
+    """Повторы одного режима -> одна строка таблицы: медиана времени, пик памяти по всем."""
+    times = [r.elapsed_seconds for r in repeats]
+    return replace(
+        repeats[0],
+        elapsed_seconds=statistics.median(times),
+        peak_memory_mb=max(r.peak_memory_mb for r in repeats),
+        times=times,
+    )
+
+
 def run(
     model: str,
     workers: list[int],
@@ -152,6 +169,7 @@ def run(
     sequential: bool,
     out_dir: Path,
     data_dir: Path = Path("data"),
+    repeats: int = 3,
 ) -> list[Run]:
     wav, reference = build_recording(minutes * 60, data_dir / f"fleurs_ru_{minutes:g}min.wav")
     with wave.open(str(wav)) as f:
@@ -164,11 +182,12 @@ def run(
     # (холодный дисковый кэш, проверка файла антивирусом) — без прогрева это попало бы в замер
     # того режима, что идёт первым. Модель в основном процессе не остаётся и память не искажает.
     transcribe_parallel(warmup, model, 1, language="ru", cpu_threads=cpu_threads)
-    runs = []
-    if sequential:
-        runs.append(measure(wav, reference, model, None, cpu_threads, audio_seconds))
-    for n in workers:
-        runs.append(measure(wav, reference, model, n, cpu_threads, audio_seconds))
+    modes: list[int | None] = ([None] if sequential else []) + list(workers)
+    measured: dict[int | None, list[Run]] = {m: [] for m in modes}
+    for _ in range(repeats):  # режимы по очереди, чтобы нагрев и фон влияли на всех одинаково
+        for m in modes:
+            measured[m].append(measure(wav, reference, model, m, cpu_threads, audio_seconds))
+    runs = [combine(measured[m]) for m in modes]
 
     meta = {
         "recording": f"{wav.name}: фразы {fleurs.FLEURS_REPO}@{fleurs.FLEURS_REVISION} "
@@ -177,6 +196,7 @@ def run(
         "model": model,
         "whisper": "faster-whisper, CPU, int8, beam 5, язык ru",
         "chunks": "VAD Silero, паузы от 0.5 с, куски до 120 с",
+        "repeats": repeats,
         "hardware": hardware(),
     }
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -204,20 +224,22 @@ def table(runs: list[Run], meta: dict[str, object]) -> str:
         f"Железо: {hw['cpu']}, {hw['physical_cores']} ядер / {hw['logical_cores']} потоков, "
         f"{hw['ram_gb']} ГБ RAM; {hw['os']}.",
         "",
-        "| Режим | Процессов | Потоков на процесс | Время, с | RTF | Ускорение | "
+        "| Режим | Процессов | Потоков на процесс | Время, с | Разброс, с | RTF | Ускорение | "
         "Пик памяти, МБ | WER |",
-        "|---|---:|---:|---:|---:|---:|---:|---:|",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for r in runs:
         mode = "без нарезки" if r.mode == "sequential" else "пул процессов"
+        spread = f"{min(r.times):.0f}–{max(r.times):.0f}" if len(r.times) > 1 else "—"
         lines.append(
             f"| {mode} | {r.workers} | {r.threads_per_worker} | {r.elapsed_seconds:.0f} | "
-            f"{r.rtf:.3f} | {base.elapsed_seconds / r.elapsed_seconds:.2f}× | "
+            f"{spread} | {r.rtf:.3f} | {base.elapsed_seconds / r.elapsed_seconds:.2f}× | "
             f"{r.peak_memory_mb:.0f} | {r.wer:.1%} |"
         )
     lines += [
         "",
-        "Время — от начала до конца, включая декодирование, VAD и загрузку моделей в процессах.",
+        f"Время — медиана {meta.get('repeats', 1)} повторов (режимы чередуются), "
+        "от начала до конца, включая декодирование, VAD и загрузку моделей в процессах.",
         "Пик памяти — сумма RSS основного процесса и всех исполнителей (оценка сверху).",
         "Ускорение — относительно пула из 1 процесса.",
         "",

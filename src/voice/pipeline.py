@@ -7,6 +7,7 @@ data/audio/<id транскрипта>.wav: из него интерфейс в�
 import io
 import shutil
 import tempfile
+import uuid
 import wave
 from collections.abc import Callable
 from functools import lru_cache
@@ -66,6 +67,12 @@ def transcribe_file(
 
 def audio_path(settings: Settings, transcript_id: int) -> Path:
     return settings.audio_dir / f"{transcript_id}.wav"
+
+
+def pending_wav(settings: Settings) -> Path:
+    """Куда положить WAV, пока у записи нет id. Имя уникальное: две транскрипции сразу
+    (два терминала, CLI и веб-интерфейс) не перезапишут файлы друг друга."""
+    return settings.audio_dir / f"new-{uuid.uuid4().hex}.wav"
 
 
 def save_transcript(

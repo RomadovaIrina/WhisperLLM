@@ -16,7 +16,7 @@ from typing import Protocol
 
 from voice.llm import prompts
 from voice.llm.embeddings import Embedder
-from voice.llm.retrieval import TIME_RE, best_match, select_context
+from voice.llm.retrieval import TIME_RE, best_match, select_context, stems
 from voice.llm.windows import Window, chunk_windows, format_windows, group_windows
 from voice.transcript.export import clock
 from voice.transcript.models import Segment
@@ -52,6 +52,24 @@ def is_russian(text: str) -> bool:
     return re.search(r"[а-яё]", text.lower()) is not None
 
 
+# одно и то же слово 4+ раза подряд: «арктического арктического арктического ...»
+LOOP_RE = re.compile(r"\b(\w{3,})(?:[\s,]+\1\b){3,}", re.IGNORECASE)
+
+
+def cut_loop(text: str) -> str:
+    """Обрезать зацикливание модели до последнего законченного предложения перед ним.
+
+    Настоящая Qwen-1.5B на пересказе выдала «...взглядов арктического арктического ...»
+    и повторяла слово, пока не кончился лимит max_tokens.
+    """
+    loop = LOOP_RE.search(text)
+    if not loop:
+        return text
+    head = text[: loop.start()]
+    end = max(head.rfind(c) for c in ".!?…")
+    return head[: end + 1] if end >= 0 else head.rstrip(" ,") + "…"
+
+
 def clean(text: str, drop_times: bool = False) -> str:
     """Убрать то, что маленькая модель любит дописывать: «Ответ:», маркер списка.
 
@@ -65,12 +83,43 @@ def clean(text: str, drop_times: bool = False) -> str:
     text = re.sub(r"^\s*(?:[-*•]|\d+[.)])\s*", "", text)
     if drop_times:
         text = re.sub(rf"\[?{TIME_RE.pattern}(?:\s*-\s*{TIME_RE.pattern})?\]?", "", text)
-    return text.strip(" \t-—:")
+    text = cut_loop(text).strip(" \t-—:")
+    # ответ целиком в кавычках: "За церемонию. ..." — кавычки лишние
+    if len(text) > 1 and text[0] in '"«' and text[-1] in '"»':
+        text = text[1:-1].strip()
+    return text
 
 
 def is_no_answer(text: str) -> bool:
     # проверяем только начало: модель пишет «Нет ответа.», «НЕТ ОТВЕТА», «Ответ: НЕТ ОТВЕТА»
     return clean(text).upper().startswith(prompts.NO_ANSWER)
+
+
+# слова, которыми модель обрамляет пересказ; их нет во фрагменте, но это не выдумка
+RETELL_WORDS = stems("фрагменте говорится рассказывается речь идёт идет том также этом")
+
+
+def sentences(text: str) -> list[str]:
+    return [s for s in re.split(r"(?<=[.!?…])\s+", text.strip()) if s]
+
+
+def grounded(retell: str, source: str, min_share: float = 0.5) -> str:
+    """Оставить в пересказе только предложения, которые опираются на фрагмент.
+
+    Qwen-1.5B иногда дописывает к пересказу предложение, которого во фрагменте нет.
+    Предложение остаётся, если хотя бы min_share его значимых слов (по основам, как в поиске)
+    встречаются во фрагменте. Если не осталось ничего — показываем начало самого фрагмента.
+    """
+    words = stems(source)
+    kept = []
+    for sentence in sentences(retell):
+        own = stems(sentence) - RETELL_WORDS
+        if not own or len(own & words) / len(own) >= min_share:
+            kept.append(sentence)
+    if kept:
+        return " ".join(kept)
+    quote = " ".join(sentences(source)[:2])
+    return f"«{quote}»"
 
 
 def no_answer(question: str, sources: list[Window]) -> Answer:
@@ -117,7 +166,8 @@ def ask(
         # спросили про момент: модель пересказывает окно с ним, ссылка — на это окно
         window = context.windows[0]
         reply = llm.chat(prompts.RETELL_SYSTEM, prompts.RETELL_USER.format(transcript=window.text))
-        text = f"{clock(window.start)}–{clock(window.end)}: {clean(reply)}"
+        retell = grounded(clean(reply), window.text)
+        text = f"{clock(window.start)}–{clock(window.end)}: {retell}"
         return Answer(text=text, sources=context.windows, citations=context.windows)
 
     user = prompts.QA_USER.format(transcript=format_windows(context.windows), question=question)
@@ -129,9 +179,19 @@ def ask(
 
 
 def bullets(text: str) -> list[str]:
-    """Пункты списка из ответа модели (по пункту на строку), без маркеров и тайм-кодов."""
-    lines = [clean(line, drop_times=True) for line in text.splitlines()]
-    return [line for line in lines if len(line) > 3]
+    """Пункты списка из ответа модели (по пункту на строку), без маркеров и тайм-кодов.
+
+    На записи из несвязанных фраз и Qwen-1.5B, и Qwen-3B начинали повторять одни и те же пункты,
+    пока не упирались в max_tokens. Поэтому повторы убираем, а пункт, который совпадает
+    с началом уже взятого, — это последний, оборванный лимитом («Мутации и их»), его тоже.
+    """
+    kept: list[str] = []
+    for line in text.splitlines():
+        line = clean(line, drop_times=True)
+        key = line.lower().rstrip(" .…")
+        if len(line) > 3 and not any(k.lower().startswith(key) for k in kept):
+            kept.append(line)
+    return kept
 
 
 def summarize(

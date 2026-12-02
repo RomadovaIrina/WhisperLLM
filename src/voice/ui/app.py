@@ -24,6 +24,7 @@ from voice.llm.windows import Window
 from voice.pipeline import (
     audio_path,
     get_embedder,
+    pending_wav,
     read_fragment,
     save_transcript,
     transcribe_file,
@@ -119,7 +120,7 @@ class Assistant:
             raise gr.Error("Загрузите файл или запишите голос с микрофона.")
         file = Path(audio)
         progress(0, desc="Конвертация и поиск пауз…")
-        wav = self.settings.audio_dir / "ui-new.wav"
+        wav = pending_wav(self.settings)
         try:
             segments = self.transcriber(
                 file,
@@ -289,7 +290,7 @@ def build_ui(
     def radio(choices: list[Choice]) -> Any:
         return gr.Radio(choices=choices, value=None)
 
-    demo = gr.Blocks(title="WhisperLLM")
+    demo = gr.Blocks(title="WhisperLLM", analytics_enabled=False)
     with demo:
         gr.Markdown(
             "## Голосовой ассистент: Whisper + LLM\n"

@@ -56,7 +56,9 @@ def test_transcribe_saves_record_and_audio(settings: Settings, tmp_path: Path) -
     assert "Готово: запись #1, 3 сегментов, 01:30" in message
     assert steps == [0, (1, 2), (2, 2)]
     assert audio_path(settings, tid).exists()
-    assert not (settings.audio_dir / "ui-new.wav").exists()
+    assert list(settings.audio_dir.iterdir()) == [
+        audio_path(settings, tid)
+    ]  # временный WAV переименован
     assert ui.records()[0] == (ui.records()[0][0], tid)
     assert "talk.mp3" in ui.records()[0][0]
 
@@ -153,3 +155,10 @@ def test_build_ui(settings: Settings, saved: int) -> None:
     assert isinstance(demo, gr.Blocks)
     labels = {getattr(c, "label", None) for c in demo.blocks.values()}
     assert {"Запись", "Диалог по записи", "Файл или микрофон"} <= labels
+
+
+def test_no_telemetry(settings: Settings) -> None:
+    import os
+
+    assert os.environ["GRADIO_ANALYTICS_ENABLED"] == "False"
+    assert build_ui(settings, llm=FakeLLM()).analytics_enabled is False

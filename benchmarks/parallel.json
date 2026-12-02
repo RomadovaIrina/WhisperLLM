@@ -5,6 +5,7 @@
   "model": "base",
   "whisper": "faster-whisper, CPU, int8, beam 5, язык ru",
   "chunks": "VAD Silero, паузы от 0.5 с, куски до 120 с",
+  "repeats": 3,
   "hardware": {
    "cpu": "Intel(R) Core(TM) Ultra 7 155H",
    "physical_cores": 16,
@@ -19,49 +20,69 @@
    "mode": "sequential",
    "workers": 1,
    "threads_per_worker": 4,
-   "elapsed_seconds": 471.10470150003675,
+   "elapsed_seconds": 339.9555385999993,
    "audio_seconds": 3925.46,
-   "peak_memory_mb": 3088.87890625,
+   "peak_memory_mb": 3154.66015625,
    "processes": 1,
    "segments": 937,
    "wer": 0.22561887356703772,
-   "rtf": 0.12001261036923998
+   "times": [
+    605.3786104000028,
+    339.9555385999993,
+    334.3662916999965
+   ],
+   "rtf": 0.086602726457536
   },
   {
    "mode": "parallel",
    "workers": 1,
    "threads_per_worker": 4,
-   "elapsed_seconds": 584.6259298000368,
+   "elapsed_seconds": 270.25879720000376,
    "audio_seconds": 3925.46,
-   "peak_memory_mb": 1053.06640625,
+   "peak_memory_mb": 1079.43359375,
    "processes": 2,
    "segments": 720,
    "wer": 0.23193221465359695,
-   "rtf": 0.14893182704703062
+   "times": [
+    533.3641373999999,
+    269.4858669000023,
+    270.25879720000376
+   ],
+   "rtf": 0.06884767573736676
   },
   {
    "mode": "parallel",
    "workers": 2,
    "threads_per_worker": 4,
-   "elapsed_seconds": 287.7364671000396,
+   "elapsed_seconds": 187.9928121000048,
    "audio_seconds": 3925.46,
-   "peak_memory_mb": 1094.23046875,
+   "peak_memory_mb": 1115.9921875,
    "processes": 3,
    "segments": 720,
    "wer": 0.23193221465359695,
-   "rtf": 0.07330006345754117
+   "times": [
+    187.9928121000048,
+    187.7948824999985,
+    194.0358264000024
+   ],
+   "rtf": 0.047890645198270985
   },
   {
    "mode": "parallel",
    "workers": 4,
    "threads_per_worker": 4,
-   "elapsed_seconds": 255.21516790002352,
+   "elapsed_seconds": 139.327778699997,
    "audio_seconds": 3925.46,
-   "peak_memory_mb": 1746.703125,
+   "peak_memory_mb": 1760.05859375,
    "processes": 5,
    "segments": 720,
    "wer": 0.23193221465359695,
-   "rtf": 0.06501535307964507
+   "times": [
+    139.327778699997,
+    138.63813120000123,
+    275.12559119999787
+   ],
+   "rtf": 0.03549336350389432
   }
  ]
 }

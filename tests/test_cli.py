@@ -121,3 +121,21 @@ def test_llm_command_server_down(audio_file: Path) -> None:
     main(["transcribe", str(audio_file)])
     respx.post(f"{LLM_URL}/chat/completions").mock(side_effect=httpx.ConnectError("refused"))
     assert main(["ask", "1", "вопрос"]) == 1
+
+
+def test_redirected_output_is_utf8(tmp_path: Path) -> None:
+    """voice ... > файл на Windows писал в cp1251 и падал на «×» из таблицы замеров."""
+    import subprocess
+    import sys
+
+    out = tmp_path / "out.txt"
+    (tmp_path / "parallel.md").write_text("ускорение 1.94× — 日本\n", encoding="utf-8")
+    code = (
+        "import sys; from pathlib import Path; from voice.cli import use_utf8_stdout; "
+        "use_utf8_stdout(); sys.stdout.write(Path('parallel.md').read_text(encoding='utf-8'))"
+    )
+    env = {k: v for k, v in __import__("os").environ.items() if k != "PYTHONIOENCODING"}
+    env["PYTHONUTF8"] = "0"
+    with out.open("wb") as f:
+        subprocess.run([sys.executable, "-c", code], cwd=tmp_path, stdout=f, check=True, env=env)
+    assert out.read_text(encoding="utf-8") == "ускорение 1.94× — 日本\n"

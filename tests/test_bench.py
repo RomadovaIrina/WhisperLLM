@@ -5,11 +5,13 @@ from pathlib import Path
 
 import pytest
 
-from voice.bench import fleurs
-from voice.bench.parallel import MemoryPeak, Run
+from voice.bench import fleurs, parallel
+from voice.bench.parallel import MemoryPeak, Run, combine
 from voice.bench.parallel import table as parallel_table
 from voice.bench.wer import Result, corpus_wer, normalize
 from voice.bench.wer import table as wer_table
+
+from .conftest import write_wav
 
 
 @pytest.mark.parametrize(
@@ -123,7 +125,7 @@ def test_parallel_table() -> None:
     runs = [
         Run("sequential", 1, 4, 300.0, 3600.0, 500.0, 1, 900, 0.1),
         Run("parallel", 1, 4, 320.0, 3600.0, 700.0, 2, 900, 0.1),
-        Run("parallel", 4, 4, 100.0, 3600.0, 1500.0, 5, 900, 0.1),
+        Run("parallel", 4, 4, 100.0, 3600.0, 1500.0, 5, 900, 0.1, times=[90.0, 100.0, 130.0]),
     ]
     md = parallel_table(
         runs,
@@ -133,11 +135,56 @@ def test_parallel_table() -> None:
             "model": "base",
             "whisper": "w",
             "chunks": "c",
+            "repeats": 3,
             "hardware": HARDWARE,
         },
     )
-    assert "| пул процессов | 4 | 4 | 100 | 0.028 | 3.20× | 1500 | 10.0% |" in md
-    assert "| без нарезки | 1 | 4 | 300 | 0.083 | 1.07× | 500 | 10.0% |" in md
+    assert "| пул процессов | 4 | 4 | 100 | 90–130 | 0.028 | 3.20× | 1500 | 10.0% |" in md
+    assert "| без нарезки | 1 | 4 | 300 | — | 0.083 | 1.07× | 500 | 10.0% |" in md
+    assert "медиана 3 повторов" in md
+
+
+def test_combine_takes_median_time_and_peak_memory() -> None:
+    repeats = [
+        Run("parallel", 2, 4, t, 3600.0, mem, 3, 900, 0.1)
+        for t, mem in [(300.0, 900.0), (200.0, 1100.0), (250.0, 1000.0)]
+    ]
+    run = combine(repeats)
+    assert run.elapsed_seconds == 250.0
+    assert run.peak_memory_mb == 1100.0
+    assert run.times == [300.0, 200.0, 250.0]
+
+
+def test_modes_are_interleaved(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    order: list[int | None] = []
+
+    def fake_measure(wav: Path, ref: str, model: str, workers: int | None, *_: object) -> Run:
+        order.append(workers)
+        return Run(
+            "sequential" if workers is None else "parallel",
+            workers or 1,
+            4,
+            10.0 + len(order),
+            60.0,
+            100.0,
+            1,
+            10,
+            0.1,
+        )
+
+    wav = tmp_path / "rec.wav"
+    write_wav(wav, 31)
+    monkeypatch.setattr(parallel, "build_recording", lambda s, out: (wav, "текст"))
+    monkeypatch.setattr(parallel, "transcribe_parallel", lambda *a, **k: [])
+    monkeypatch.setattr(parallel, "measure", fake_measure)
+    monkeypatch.setattr(parallel, "hardware", lambda: HARDWARE)
+    runs = parallel.run("base", [1, 2], 1, 4, True, tmp_path / "out", tmp_path, repeats=2)
+
+    assert order == [None, 1, 2, None, 1, 2]  # не «все повторы одного режима подряд»
+    assert [r.times for r in runs] == [[11.0, 14.0], [12.0, 15.0], [13.0, 16.0]]
+    assert "| пул процессов | 2 | 4 | 14 | 13–16 |" in (tmp_path / "out/parallel.md").read_text(
+        encoding="utf-8"
+    )
 
 
 def test_memory_peak_sees_this_process() -> None:
@@ -147,3 +194,26 @@ def test_memory_peak_sees_this_process() -> None:
         time.sleep(0.1)  # дать потоку замера увидеть эту память
     assert memory.peak_total > 50 * 2**20
     assert memory.peak_processes >= 1
+
+
+def test_llm_benchmark_scores_with_fake_model() -> None:
+    from voice.bench import llm as bench_llm
+
+    from .conftest import FakeLLM
+
+    # модель на всё отвечает «НЕТ ОТВЕТА»: верен вопрос про Марс и вопрос «что было на 07:50» —
+    # пересказ «НЕТ ОТВЕТА» не опирается на фрагмент, и вместо него показана цитата фрагмента
+    result = bench_llm.measure(FakeLLM("НЕТ ОТВЕТА"), "fake", embedder=None)
+    correct = [q.question for q in result.qa if q.correct]
+    assert correct == ["Что говорилось на 07:50?", "Что говорили про запуск ракеты на Марс?"]
+    assert result.qa[6].answer.startswith("07:30–08:14: «Рекламный бюджет")
+    assert result.retell_windows == len(bench_llm.TOPICS)
+    assert (result.task_found, result.task_extra) == (False, 0)
+
+    loop = FakeLLM("Ольга отправит договор " + "договор " * 10)
+    looped = bench_llm.measure(loop, "loop", embedder=None)
+    assert looped.retell_loops == len(bench_llm.TOPICS)
+
+    md = bench_llm.table([result, looped], {"base_url": "u", "hardware": HARDWARE | {"ram_gb": 16}})
+    assert "| fake | 2/8 |" in md
+    assert "## loop" in md

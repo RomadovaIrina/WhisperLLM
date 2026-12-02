@@ -8,6 +8,7 @@ from voice.llm.qa import (
     clean,
     extract_tasks,
     format_points,
+    grounded,
     is_no_answer,
     parse_task,
     summarize,
@@ -77,6 +78,35 @@ def test_ask_about_time_cites_that_window(meeting: list[Segment]) -> None:
     ]
 
 
+def test_retell_drops_sentence_not_from_fragment(meeting: list[Segment]) -> None:
+    llm = FakeLLM(
+        "Во фрагменте говорится, что Иван подготовит отчёт к пятнице. "
+        "Также компания открывает новый офис в Казани."  # этого во фрагменте нет
+    )
+    answer = ask(llm, meeting, "Что было на 1:00?")
+    assert (
+        answer.text == "00:50–01:35: Во фрагменте говорится, что Иван подготовит отчёт к пятнице."
+    )
+
+
+def test_retell_without_support_quotes_fragment(meeting: list[Segment]) -> None:
+    answer = ask(FakeLLM("Обсуждали погоду в Сочи."), meeting, "Что было на 1:00?")
+    assert answer.text == "00:50–01:35: «Иван подготовит отчёт к пятнице.»"
+
+
+@pytest.mark.parametrize(
+    ("retell", "expected"),
+    [
+        ("Ураган Катрина разрушил город.", "Ураган Катрина разрушил город."),
+        ("Катрина. Марс колонизируют.", "Катрина."),
+        ("Да.", "Да."),  # нет значимых слов — проверять нечего
+    ],
+)
+def test_grounded(retell: str, expected: str) -> None:
+    source = "В 2005 году ураган Катрина разрушил Новый Орлеан, город восстанавливали годами."
+    assert grounded(retell, source) == expected
+
+
 def test_time_outside_recording_does_not_call_llm(meeting: list[Segment]) -> None:
     llm = FakeLLM()
     answer = ask(llm, meeting, "Что было на 45:00?")
@@ -137,6 +167,18 @@ def test_empty_transcript() -> None:
         ("- пункт", "пункт"),
         ("2) пункт", "пункт"),
         ("На 07:50 говорили о ценах.", "На 07:50 говорили о ценах."),  # время в ответе остаётся
+        ('"За церемонию. Были разногласия."', "За церемонию. Были разногласия."),
+        ("«Ответ в кавычках»", "Ответ в кавычках"),
+        ("Спели песню «Хоп».", "Спели песню «Хоп»."),  # кавычка только в конце — не трогаем
+        # настоящее зацикливание Qwen-1.5B на пересказе: обрезаем до последнего предложения
+        (
+            "В Китае была особая династия. Учёные придерживались взглядов арктического "
+            + "арктического " * 40
+            + "арктическ",
+            "В Китае была особая династия.",
+        ),
+        ("Взгляды учёных учёных, учёных учёных", "Взгляды…"),  # законченного предложения нет
+        ("Это очень очень важно.", "Это очень очень важно."),  # повтор 2 раза — не цикл
     ],
 )
 def test_clean(text: str, expected: str) -> None:
@@ -151,6 +193,21 @@ def test_is_no_answer() -> None:
 def test_bullets_drop_model_timestamps() -> None:
     text = "Вот конспект:\n- [00:00-00:44] Переезд офиса.\n\n2. [05:15] Корпоратив перенесли.\n-"
     assert bullets(text) == ["Вот конспект", "Переезд офиса.", "Корпоратив перенесли."]
+
+
+def test_bullets_drop_repeated_and_cut_off_points() -> None:
+    # настоящий ответ Qwen-3B на записи из несвязанных фраз FLEURS (сокращён)
+    text = (
+        "- Древний Китай и династии.\n"
+        + "- Переносчик болезней свиньи и человек.\n" * 30
+        + "- Переносчик болезней свиньи и"
+    )
+    assert bullets(text) == ["Древний Китай и династии.", "Переносчик болезней свиньи и человек."]
+    # одинаковое начало, но разные пункты — оба остаются
+    assert bullets("- Бюджет урезали.\n- Бюджет урезали до двухсот тысяч.") == [
+        "Бюджет урезали.",
+        "Бюджет урезали до двухсот тысяч.",
+    ]
 
 
 def test_summary_points_cite_matching_windows(
