@@ -4,7 +4,7 @@ import httpx
 import pytest
 import respx
 
-from voice import cli
+from voice import pipeline
 from voice.audio.convert import AudioConversionError
 from voice.cli import main
 from voice.transcript import db
@@ -16,8 +16,8 @@ from .conftest import LLM_URL, FakeWhisperModel, completion_json
 @pytest.fixture
 def mocked_pipeline(monkeypatch: pytest.MonkeyPatch, fake_model: FakeWhisperModel) -> None:
     """Подменяем ffmpeg и загрузку модели — тест CLI не должен качать whisper."""
-    monkeypatch.setattr(cli, "to_wav", lambda src, dst: src)
-    monkeypatch.setattr(cli, "load_model", lambda name: fake_model)
+    monkeypatch.setattr(pipeline, "to_wav", lambda src, dst: src)
+    monkeypatch.setattr(pipeline, "load_model", lambda name: fake_model)
 
 
 def test_version(capsys: pytest.CaptureFixture[str]) -> None:
@@ -58,7 +58,7 @@ def test_conversion_error(monkeypatch: pytest.MonkeyPatch, audio_file: Path) -> 
     def broken(src: Path, dst: Path) -> Path:
         raise AudioConversionError("bad file")
 
-    monkeypatch.setattr(cli, "to_wav", broken)
+    monkeypatch.setattr(pipeline, "to_wav", broken)
     assert main(["transcribe", str(audio_file)]) == 1
 
 

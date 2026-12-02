@@ -1,4 +1,5 @@
 import subprocess
+import wave
 from pathlib import Path
 
 import pytest
@@ -37,13 +38,27 @@ def test_to_wav_ffmpeg_error(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) ->
         to_wav(Path("in.mp3"), tmp_path / "out.wav")
 
 
-def test_to_wav_no_ffmpeg(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+def test_to_wav_without_ffmpeg_uses_pyav(
+    monkeypatch: pytest.MonkeyPatch, audio_file: Path, tmp_path: Path
+) -> None:
     def missing(cmd: list[str], **kwargs: object) -> None:
         raise FileNotFoundError("ffmpeg")
 
     monkeypatch.setattr(subprocess, "run", missing)
-    with pytest.raises(AudioConversionError, match="ffmpeg не найден"):
-        to_wav(Path("in.mp3"), tmp_path / "out.wav")
+    dst = to_wav(audio_file, tmp_path / "out.wav")
+    with wave.open(str(dst)) as f:
+        assert (f.getnchannels(), f.getframerate(), f.getnframes()) == (1, 16000, 48000)
+
+
+def test_to_wav_without_ffmpeg_bad_file(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    def missing(cmd: list[str], **kwargs: object) -> None:
+        raise FileNotFoundError("ffmpeg")
+
+    monkeypatch.setattr(subprocess, "run", missing)
+    bad = tmp_path / "notes.mp3"
+    bad.write_text("это не аудио", encoding="utf-8")
+    with pytest.raises(AudioConversionError, match="не удалось прочитать"):
+        to_wav(bad, tmp_path / "out.wav")
 
 
 def test_transcribe_with_fake_model(fake_model: FakeWhisperModel) -> None:

@@ -5,7 +5,7 @@ import faster_whisper
 import numpy as np
 import pytest
 
-from voice import cli
+from voice import pipeline
 from voice.audio import parallel
 from voice.audio.parallel import Chunk, plan_chunks, transcribe_chunk, transcribe_parallel
 from voice.cli import main
@@ -83,12 +83,14 @@ def test_cli_uses_parallel_with_workers(
 ) -> None:
     calls: list[tuple[str, int, str | None]] = []
 
-    def fake_parallel(wav: Path, model: str, workers: int, language: str | None) -> list[Segment]:
+    def fake_parallel(
+        wav: Path, model: str, workers: int, language: str | None, **kw: object
+    ) -> list[Segment]:
         calls.append((model, workers, language))
         return [Segment(0, 1, "параллельно")]
 
-    monkeypatch.setattr(cli, "to_wav", lambda src, dst: src)
-    monkeypatch.setattr(cli, "transcribe_parallel", fake_parallel)
+    monkeypatch.setattr(pipeline, "to_wav", lambda src, dst: src)
+    monkeypatch.setattr(pipeline, "transcribe_parallel", fake_parallel)
     assert main(["transcribe", str(audio_file), "--workers", "4", "--language", "ru"]) == 0
     assert calls == [("base", 4, "ru")]
     assert "параллельно" in capsys.readouterr().out

@@ -1,6 +1,7 @@
 """Хранение транскриптов в SQLite и полнотекстовый поиск по ним (FTS5)."""
 
 import sqlite3
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -54,6 +55,31 @@ def save_transcript(conn: sqlite3.Connection, filename: str, segments: list[Segm
                 "INSERT INTO segments_fts (rowid, text) VALUES (?, ?)", (cur.lastrowid, seg.text)
             )
     return transcript_id
+
+
+@dataclass
+class TranscriptInfo:
+    id: int
+    filename: str
+    created_at: str
+    segments: int  # сколько сегментов распознано
+
+
+INFO_SQL = """
+    SELECT t.id, t.filename, t.created_at, COUNT(s.id)
+    FROM transcripts t LEFT JOIN segments s ON s.transcript_id = t.id
+"""
+
+
+def get_transcript(conn: sqlite3.Connection, transcript_id: int) -> TranscriptInfo | None:
+    row = conn.execute(INFO_SQL + " WHERE t.id = ? GROUP BY t.id", (transcript_id,)).fetchone()
+    return TranscriptInfo(*row) if row else None
+
+
+def list_transcripts(conn: sqlite3.Connection) -> list[TranscriptInfo]:
+    """Все транскрипты, новые первыми."""
+    rows = conn.execute(INFO_SQL + " GROUP BY t.id ORDER BY t.id DESC").fetchall()
+    return [TranscriptInfo(*r) for r in rows]
 
 
 def get_segments(conn: sqlite3.Connection, transcript_id: int) -> list[Segment]:

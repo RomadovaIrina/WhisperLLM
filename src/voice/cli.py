@@ -7,24 +7,22 @@ voice summary 1
 voice tasks 1
 voice benchmark wer       (WER tiny/base/small на FLEURS)
 voice benchmark parallel  (1, 2, 4 процесса на часовой записи)
+voice serve               (HTTP API, документация — http://127.0.0.1:8000/docs)
 """
 
 import argparse
 import logging
 import sys
-import tempfile
 from collections.abc import Sequence
 from pathlib import Path
 
 from voice import __version__
-from voice.audio.convert import AudioConversionError, to_wav
-from voice.audio.parallel import transcribe_parallel
-from voice.audio.transcribe import load_model, transcribe
+from voice.audio.convert import AudioConversionError
 from voice.config import Settings, get_settings
 from voice.llm.client import LLMError, llm_from_settings
-from voice.llm.embeddings import E5Embedder
 from voice.llm.qa import ask, extract_tasks, format_points, summarize
 from voice.log import setup_logging
+from voice.pipeline import get_embedder, transcribe_file
 from voice.transcript import db
 from voice.transcript.export import FORMATS, clock, export
 
@@ -61,6 +59,10 @@ def build_parser() -> argparse.ArgumentParser:
         c = commands.add_parser(name, help=f"{help_text} (нужен LLM-сервер)")
         c.add_argument("id", type=int, help="id транскрипта")
 
+    srv = commands.add_parser("serve", help="запустить HTTP API (FastAPI)")
+    srv.add_argument("--host", default=None, help="по умолчанию — VOICE_API_HOST (127.0.0.1)")
+    srv.add_argument("--port", type=int, default=None, help="по умолчанию — VOICE_API_PORT (8000)")
+
     b = commands.add_parser("benchmark", help="замеры качества и скорости (нужен uv sync --dev)")
     bench = b.add_subparsers(dest="bench", required=True)
     w = bench.add_parser("wer", help="WER и RTF моделей whisper на выборке FLEURS")
@@ -86,19 +88,11 @@ def run_transcribe(args: argparse.Namespace, settings: Settings) -> int:
         logger.error("file not found", extra={"file": str(file)})
         return 1
 
-    with tempfile.TemporaryDirectory() as tmp:
-        try:
-            wav = to_wav(file, Path(tmp) / "audio.wav")
-        except AudioConversionError as e:
-            logger.error("audio conversion failed", extra={"file": str(file), "error": str(e)})
-            return 1
-        model_name = args.model or settings.whisper_model
-        language = args.language or settings.whisper_language
-        workers = args.workers or settings.transcribe_workers
-        if workers > 1:
-            segments = transcribe_parallel(wav, model_name, workers, language)
-        else:
-            segments = transcribe(load_model(model_name), wav, language=language)
+    try:
+        segments = transcribe_file(file, settings, args.model, args.language, args.workers)
+    except AudioConversionError as e:
+        logger.error("audio conversion failed", extra={"file": str(file), "error": str(e)})
+        return 1
 
     conn = db.connect(settings.db_path)
     transcript_id = db.save_transcript(conn, file.name, segments)
@@ -136,7 +130,7 @@ def run_llm_command(args: argparse.Namespace, settings: Settings) -> int:
     window = settings.window_seconds
     try:
         # модель эмбеддингов скачается и загрузится при первом обращении к ней
-        embedder = E5Embedder(settings.embedding_model) if settings.embedding_model else None
+        embedder = get_embedder(settings.embedding_model)
         if args.command == "ask":
             answer = ask(
                 llm, segments, args.question, max_chars, window, embedder, settings.search_top_k
@@ -174,6 +168,17 @@ def run_benchmark(args: argparse.Namespace) -> int:
     return 0
 
 
+def run_serve(args: argparse.Namespace, settings: Settings) -> int:
+    import uvicorn
+
+    from voice.api.app import create_app
+
+    host, port = args.host or settings.api_host, args.port or settings.api_port
+    # log_config=None: uvicorn пишет через наш JSON-логгер, а не через свой формат
+    uvicorn.run(create_app(settings), host=host, port=port, log_config=None)
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     settings = get_settings()
     setup_logging(settings.log_level)
@@ -187,6 +192,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return run_llm_command(args, settings)
     if args.command == "benchmark":
         return run_benchmark(args)
+    if args.command == "serve":
+        return run_serve(args, settings)
     return 1  # сюда не попадём: argparse сам ругается на неизвестную команду
 
 

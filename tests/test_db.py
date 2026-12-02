@@ -56,3 +56,14 @@ def test_connect_creates_folder(tmp_path: pytest.TempPathFactory) -> None:
     path = f"{tmp_path}/nested/dir/voice.db"
     db.connect(path).close()
     assert db.connect(path).execute("SELECT count(*) FROM transcripts").fetchone() == (0,)
+
+
+def test_get_and_list_transcripts(segments: list[Segment]) -> None:
+    conn = db.connect(":memory:")
+    first = db.save_transcript(conn, "a.mp3", segments)
+    second = db.save_transcript(conn, "silence.wav", [])
+    info = db.get_transcript(conn, first)
+    assert info is not None
+    assert (info.filename, info.segments) == ("a.mp3", 3)
+    assert db.get_transcript(conn, 999) is None
+    assert [(t.id, t.segments) for t in db.list_transcripts(conn)] == [(second, 0), (first, 3)]

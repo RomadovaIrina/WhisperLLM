@@ -18,6 +18,9 @@ dependencies = [
     "tokenizers>=0.15",
     "huggingface-hub>=0.20",
     "numpy>=1.26",
+    "fastapi>=0.115",
+    "uvicorn>=0.32",
+    "python-multipart>=0.0.12",
 ]
 
 [project.scripts]
