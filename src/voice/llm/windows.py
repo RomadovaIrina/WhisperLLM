@@ -1,0 +1,65 @@
+"""Окна транскрипта: сегменты whisper (обычно по 2-10 секунд) склеиваются в куски ~30-60 секунд.
+
+Модели проще ссылаться на время по крупным кускам, а в UI такой кусок удобно прослушать.
+"""
+
+from dataclasses import dataclass
+
+from voice.transcript.export import clock
+from voice.transcript.models import Segment
+
+
+@dataclass
+class Window:
+    start: float
+    end: float
+    text: str
+
+
+def group_windows(segments: list[Segment], max_seconds: float = 45.0) -> list[Window]:
+    """Склеить подряд идущие сегменты в окна не длиннее max_seconds.
+
+    Сегмент никогда не режется: если он сам длиннее max_seconds, он становится отдельным окном.
+    """
+    windows: list[Window] = []
+    current: list[Segment] = []
+    for seg in segments:
+        if current and seg.end - current[0].start > max_seconds:
+            windows.append(merge(current))
+            current = []
+        current.append(seg)
+    if current:
+        windows.append(merge(current))
+    return windows
+
+
+def merge(segments: list[Segment]) -> Window:
+    text = " ".join(s.text for s in segments if s.text)
+    return Window(start=segments[0].start, end=segments[-1].end, text=text)
+
+
+def format_window(window: Window) -> str:
+    """'[12:30-13:15] текст' — в таком виде окна попадают в промпт."""
+    return f"[{clock(window.start)}-{clock(window.end)}] {window.text}"
+
+
+def format_windows(windows: list[Window]) -> str:
+    return "\n".join(format_window(w) for w in windows)
+
+
+def chunk_windows(windows: list[Window], max_chars: int) -> list[list[Window]]:
+    """Разбить окна на группы, каждая из которых помещается в промпт (для длинных записей)."""
+    chunks: list[list[Window]] = []
+    current: list[Window] = []
+    size = 0
+    for w in windows:
+        length = len(format_window(w)) + 1
+        if current and size + length > max_chars:
+            chunks.append(current)
+            current = []
+            size = 0
+        current.append(w)
+        size += length
+    if current:
+        chunks.append(current)
+    return chunks

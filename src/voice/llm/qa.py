@@ -1,0 +1,191 @@
+"""Ответы на вопросы по транскрипту, конспект и список задач.
+
+Главный принцип: модель пишет только текст, а тайм-коды расставляет код.
+- вопрос про время ("что было на 12:30?") — ссылка на окно, где этот момент;
+- вопрос по смыслу — ссылка на окно, ближе всего по смыслу к ответу модели (эмбеддинги e5);
+- пункт конспекта — так же, на ближайшее по смыслу окно;
+- задача — задачи ищутся в каждом окне отдельно, ссылка — на это окно.
+Каждая ссылка — это окно записи (начало и конец), его и проигрывает интерфейс.
+"""
+
+import logging
+import re
+import time
+from dataclasses import dataclass, field
+from typing import Protocol
+
+from voice.llm import prompts
+from voice.llm.embeddings import Embedder
+from voice.llm.retrieval import TIME_RE, best_match, select_context
+from voice.llm.windows import Window, chunk_windows, format_windows, group_windows
+from voice.transcript.export import clock
+from voice.transcript.models import Segment
+
+logger = logging.getLogger(__name__)
+
+EMPTY = "Транскрипт пуст: в записи не распознано речи."
+
+
+class ChatModel(Protocol):
+    """Всё, что умеет chat(system, user) -> str: настоящий LLM или подделка в тестах."""
+
+    def chat(self, system: str, user: str) -> str: ...
+
+
+@dataclass
+class Answer:
+    text: str
+    found: bool = True  # False — в записи нет ответа (или нет такого момента)
+    sources: list[Window] = field(default_factory=list)  # фрагменты, которые видела модель
+    citations: list[Window] = field(default_factory=list)  # фрагменты, которые надо проиграть
+
+
+@dataclass
+class Point:
+    """Пункт конспекта или задача + фрагмент записи, откуда он взят."""
+
+    text: str
+    source: Window | None
+
+
+def is_russian(text: str) -> bool:
+    return re.search(r"[а-яё]", text.lower()) is not None
+
+
+def clean(text: str, drop_times: bool = False) -> str:
+    """Убрать то, что маленькая модель любит дописывать: «Ответ:», маркер списка.
+
+    drop_times — убрать и тайм-коды вроде [00:45-01:29]: в пунктах конспекта модель часто ставит
+    неверное время, а правильное код подставит сам. В ответах и задачах время не трогаем:
+    это может быть «на 07:50 говорили...» или срок «к 12:00».
+    """
+    text = re.sub(r"^\s*(ответ|answer)\s*:\s*", "", text.strip(), flags=re.IGNORECASE)
+    text = re.sub(r"^\s*(?:[-*•]|\d+[.)])\s*", "", text)
+    if drop_times:
+        text = re.sub(rf"\[?{TIME_RE.pattern}(?:\s*-\s*{TIME_RE.pattern})?\]?", "", text)
+    return text.strip(" \t-—:")
+
+
+def is_no_answer(text: str) -> bool:
+    # проверяем только начало: модель пишет «Нет ответа.», «НЕТ ОТВЕТА», «Ответ: НЕТ ОТВЕТА»
+    return clean(text).upper().startswith(prompts.NO_ANSWER)
+
+
+def no_answer(question: str, sources: list[Window]) -> Answer:
+    text = (
+        "В записи нет ответа на этот вопрос."
+        if is_russian(question)
+        else "The recording does not answer this question."
+    )
+    return Answer(text=text, found=False, sources=sources)
+
+
+def ask(
+    llm: ChatModel,
+    segments: list[Segment],
+    question: str,
+    max_chars: int = 6000,
+    window_seconds: float = 45.0,
+    embedder: Embedder | None = None,
+    top_k: int = 4,
+) -> Answer:
+    """Ответ на вопрос и фрагменты записи, которые его подтверждают.
+
+    embedder (multilingual-e5-small) нужен для длинных записей — выбрать окна, близкие к вопросу,
+    и для любых записей — найти окно, на котором основан ответ. Без него — поиск по словам.
+    """
+    windows = group_windows(segments, window_seconds)
+    if not windows:
+        return Answer(text=EMPTY, found=False)
+
+    context = select_context(windows, question, max_chars, embedder, top_k)
+    logger.info(
+        "question context",
+        extra={"mode": context.mode, "windows": len(context.windows), "question": question},
+    )
+
+    # на эти случаи модель не нужна: ответ известен заранее, а LLM могла бы что-то выдумать
+    if context.mode == "time" and not context.windows:
+        asked, length = clock(context.asked_time or 0), clock(windows[-1].end)
+        return Answer(text=f"В записи нет момента {asked}: она длится {length}.", found=False)
+    if not context.windows:
+        return no_answer(question, [])
+
+    if context.mode == "time":
+        # спросили про момент: модель пересказывает окно с ним, ссылка — на это окно
+        window = context.windows[0]
+        reply = llm.chat(prompts.RETELL_SYSTEM, prompts.RETELL_USER.format(transcript=window.text))
+        text = f"{clock(window.start)}–{clock(window.end)}: {clean(reply)}"
+        return Answer(text=text, sources=context.windows, citations=context.windows)
+
+    user = prompts.QA_USER.format(transcript=format_windows(context.windows), question=question)
+    text = clean(llm.chat(prompts.QA_SYSTEM, user))
+    if is_no_answer(text):
+        return no_answer(question, context.windows)
+    source = best_match(text, context.windows, embedder)
+    return Answer(text=text, sources=context.windows, citations=[source] if source else [])
+
+
+def bullets(text: str) -> list[str]:
+    """Пункты списка из ответа модели (по пункту на строку), без маркеров и тайм-кодов."""
+    lines = [clean(line, drop_times=True) for line in text.splitlines()]
+    return [line for line in lines if len(line) > 3]
+
+
+def summarize(
+    llm: ChatModel,
+    segments: list[Segment],
+    max_chars: int = 6000,
+    window_seconds: float = 45.0,
+    embedder: Embedder | None = None,
+) -> list[Point]:
+    """Конспект: пункты с фрагментами записи.
+
+    Длинная запись: конспект каждой части, потом их объединение (map-reduce).
+    """
+    windows = group_windows(segments, window_seconds)
+    chunks = chunk_windows(windows, max_chars)
+    parts = []
+    for chunk in chunks:
+        user = prompts.TRANSCRIPT_USER.format(transcript=format_windows(chunk))
+        parts.append(llm.chat(prompts.SUMMARY_SYSTEM, user))
+    if len(parts) > 1:
+        merged = "\n".join(f"- {b}" for part in parts for b in bullets(part))
+        parts = [llm.chat(prompts.SUMMARY_MERGE_SYSTEM, merged)]
+    return [Point(b, best_match(b, windows, embedder)) for part in parts for b in bullets(part)]
+
+
+def parse_task(text: str) -> str | None:
+    """«ЗАДАЧА: Иван — отчёт — к пятнице» -> «Иван — отчёт — к пятнице»; всё остальное — None."""
+    text = clean(text)
+    if not text.upper().startswith(prompts.TASK_PREFIX):
+        return None
+    task = text[len(prompts.TASK_PREFIX) :].strip()
+    # настоящая Qwen-1.5B отвечала и так: «ЗАДАЧА: НЕТ»
+    if task.strip(" .").upper() in ("", prompts.NO_TASK):
+        return None
+    return task
+
+
+def extract_tasks(
+    llm: ChatModel, segments: list[Segment], window_seconds: float = 45.0
+) -> list[Point]:
+    """Задачи и поручения: модель смотрит на каждое окно отдельно (час записи — ~80 запросов)."""
+    started = time.perf_counter()
+    tasks = []
+    for w in group_windows(segments, window_seconds):
+        task = parse_task(llm.chat(prompts.TASK_SYSTEM, prompts.TASK_USER.format(text=w.text)))
+        if task:
+            tasks.append(Point(task, w))
+    logger.info(
+        "tasks extracted",
+        extra={"tasks": len(tasks), "seconds": round(time.perf_counter() - started, 1)},
+    )
+    return tasks
+
+
+def format_points(points: list[Point]) -> str:
+    """«- [12:30] текст» — для командной строки."""
+    return "\n".join(
+        f"- [{clock(p.source.start)}] {p.text}" if p.source else f"- {p.text}" for p in points
+    )

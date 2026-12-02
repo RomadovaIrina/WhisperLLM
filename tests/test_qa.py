@@ -1,0 +1,215 @@
+import pytest
+
+from voice.llm import prompts
+from voice.llm.qa import (
+    Point,
+    ask,
+    bullets,
+    clean,
+    extract_tasks,
+    format_points,
+    is_no_answer,
+    parse_task,
+    summarize,
+)
+from voice.llm.windows import Window
+from voice.transcript.models import Segment
+
+from .conftest import FakeEmbedder, FakeLLM
+
+
+@pytest.fixture
+def meeting() -> list[Segment]:
+    """~3 минуты планёрки; окна по 45 секунд совпадают с сегментами."""
+    return [
+        Segment(0, 20, "Добрый день, начинаем планёрку."),
+        Segment(20, 50, "Завтра обещают сильный дождь."),
+        Segment(50, 95, "Иван подготовит отчёт к пятнице."),
+        Segment(95, 180, "Мария созвонится с заказчиком."),
+    ]
+
+
+@pytest.fixture
+def embedder() -> FakeEmbedder:
+    return FakeEmbedder([{"погод", "дожд", "weather", "rain"}, {"отчёт", "report"}, {"заказчик"}])
+
+
+def test_ask_full_transcript_cites_supporting_window(
+    meeting: list[Segment], embedder: FakeEmbedder
+) -> None:
+    llm = FakeLLM("Ответ: Обещают сильный дождь.")
+    answer = ask(llm, meeting, "Что говорили про погоду?", embedder=embedder)
+
+    assert answer.text == "Обещают сильный дождь."  # «Ответ:» убран
+    assert answer.found
+    assert len(answer.sources) == 4  # запись короткая — модель видела все окна
+    # ссылку ставит код: окно, ближайшее по смыслу к ответу модели
+    assert answer.citations == [Window(20, 50, "Завтра обещают сильный дождь.")]
+    system, user = llm.calls[0]
+    assert system == prompts.QA_SYSTEM
+    assert "[00:00-00:20] Добрый день, начинаем планёрку.\n[00:20-00:50] Завтра" in user
+    assert user.endswith("Вопрос: Что говорили про погоду?\nОтвет:")
+
+
+def test_ask_cites_by_words_without_embedder(meeting: list[Segment]) -> None:
+    answer = ask(FakeLLM("Иван готовит отчёт."), meeting, "Кто готовит отчёт?")
+    assert [c.start for c in answer.citations] == [50]
+
+
+def test_ask_ignores_wrong_timestamp_from_model(
+    meeting: list[Segment], embedder: FakeEmbedder
+) -> None:
+    # настоящая Qwen-1.5B путала тайм-коды; ссылка всё равно на окно, где говорят о дожде
+    answer = ask(FakeLLM("Будет дождь [00:50]."), meeting, "Что с погодой?", embedder=embedder)
+    assert [c.start for c in answer.citations] == [20]
+
+
+def test_ask_about_time_cites_that_window(meeting: list[Segment]) -> None:
+    llm = FakeLLM("Говорили, что Иван подготовит отчёт.")
+    answer = ask(llm, meeting, "Что говорилось на 1:00?")
+    # 1:00 попадает в окно 00:50-01:35; модель видит только его
+    assert answer.sources == [Window(50, 95, "Иван подготовит отчёт к пятнице.")]
+    assert answer.citations == answer.sources
+    assert answer.text == "00:50–01:35: Говорили, что Иван подготовит отчёт."
+    # модель только пересказывает окно; сам вопрос ей не показываем (его она повторяла)
+    assert llm.calls == [
+        (prompts.RETELL_SYSTEM, "Фрагмент:\nИван подготовит отчёт к пятнице.\nПересказ:")
+    ]
+
+
+def test_time_outside_recording_does_not_call_llm(meeting: list[Segment]) -> None:
+    llm = FakeLLM()
+    answer = ask(llm, meeting, "Что было на 45:00?")
+    assert answer.text == "В записи нет момента 45:00: она длится 03:00."
+    assert not answer.found
+    assert llm.calls == []
+
+
+@pytest.mark.parametrize("reply", ["НЕТ ОТВЕТА", "Нет ответа.", "Ответ: НЕТ ОТВЕТА"])
+def test_no_answer(meeting: list[Segment], embedder: FakeEmbedder, reply: str) -> None:
+    answer = ask(FakeLLM(reply), meeting, "Что говорили про Марс?", embedder=embedder)
+    assert not answer.found
+    assert answer.text == "В записи нет ответа на этот вопрос."
+    assert answer.citations == []  # нечего проигрывать
+
+
+def test_no_answer_in_english(meeting: list[Segment]) -> None:
+    answer = ask(FakeLLM("НЕТ ОТВЕТА"), meeting, "What about Mars?")
+    assert answer.text == "The recording does not answer this question."
+
+
+def test_nothing_found_does_not_call_llm(meeting: list[Segment]) -> None:
+    llm = FakeLLM()
+    answer = ask(llm, meeting, "Что говорили про самолёты?", max_chars=50)
+    assert not answer.found
+    assert llm.calls == []
+
+
+def test_ask_long_recording_uses_semantic_search(
+    meeting: list[Segment], embedder: FakeEmbedder
+) -> None:
+    # слова «погода» в записи нет, но эмбеддинги понимают, что дождь — это про погоду
+    llm = FakeLLM("Обещают сильный дождь.")
+    answer = ask(llm, meeting, "Что говорили про погоду?", max_chars=80, embedder=embedder)
+
+    assert [w.start for w in answer.sources] == [20]
+    assert "Завтра обещают сильный дождь" in llm.calls[0][1]
+    assert "Иван" not in llm.calls[0][1]  # остальные окна в промпт не попали
+    assert [c.start for c in answer.citations] == [20]
+
+
+def test_empty_transcript() -> None:
+    llm = FakeLLM()
+    answer = ask(llm, [], "вопрос?")
+    assert answer.text.startswith("Транскрипт пуст")
+    assert summarize(llm, []) == []
+    assert extract_tasks(llm, []) == []
+    assert llm.calls == []
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("Ответ: Ольга.", "Ольга."),
+        ("answer: snow", "snow"),
+        ("- пункт", "пункт"),
+        ("2) пункт", "пункт"),
+        ("На 07:50 говорили о ценах.", "На 07:50 говорили о ценах."),  # время в ответе остаётся
+    ],
+)
+def test_clean(text: str, expected: str) -> None:
+    assert clean(text) == expected
+
+
+def test_is_no_answer() -> None:
+    assert is_no_answer("Нет ответа.")
+    assert not is_no_answer("Нет, про Марс не говорили, говорили про дождь.")
+
+
+def test_bullets_drop_model_timestamps() -> None:
+    text = "Вот конспект:\n- [00:00-00:44] Переезд офиса.\n\n2. [05:15] Корпоратив перенесли.\n-"
+    assert bullets(text) == ["Вот конспект", "Переезд офиса.", "Корпоратив перенесли."]
+
+
+def test_summary_points_cite_matching_windows(
+    meeting: list[Segment], embedder: FakeEmbedder
+) -> None:
+    # модель поставила неверные тайм-коды — код их убирает и находит окна сам
+    llm = FakeLLM("- [00:00] Ожидается дождь.\n- [00:00] Иван готовит отчёт.")
+    points = summarize(llm, meeting, embedder=embedder)
+    assert [(p.text, p.source.start if p.source else None) for p in points] == [
+        ("Ожидается дождь.", 20),
+        ("Иван готовит отчёт.", 50),
+    ]
+    assert len(llm.calls) == 1
+    assert llm.calls[0][0] == prompts.SUMMARY_SYSTEM
+
+
+def test_summary_long_is_map_reduce(meeting: list[Segment]) -> None:
+    llm = FakeLLM("- часть 1", "- часть 2", "- часть 3", "- часть 4", "- итог про отчёт")
+    points = summarize(llm, meeting, max_chars=60, window_seconds=45)
+    assert len(llm.calls) == 5  # 4 части (по окну в каждой) + объединение
+    assert llm.calls[-1] == (
+        prompts.SUMMARY_MERGE_SYSTEM,
+        "- часть 1\n- часть 2\n- часть 3\n- часть 4",
+    )
+    assert [p.text for p in points] == ["итог про отчёт"]
+    assert points[0].source is not None and points[0].source.start == 50
+
+
+@pytest.mark.parametrize(
+    ("reply", "task"),
+    [
+        ("ЗАДАЧА: Иван — отчёт — к пятнице", "Иван — отчёт — к пятнице"),
+        ("Ответ: ЗАДАЧА: Мария — звонок", "Мария — звонок"),
+        ("НЕТ", None),
+        ("ЗАДАЧА:", None),
+        ("ЗАДАЧА: НЕТ", None),
+        # маленькая модель иногда просто повторяет реплику — это не задача
+        ("Иван подготовит отчёт к пятнице.", None),
+    ],
+)
+def test_parse_task(reply: str, task: str | None) -> None:
+    assert parse_task(reply) == task
+
+
+def test_tasks_are_extracted_per_window(meeting: list[Segment]) -> None:
+    llm = FakeLLM("НЕТ", "НЕТ", "ЗАДАЧА: Иван — отчёт — к пятнице", "ЗАДАЧА: Мария — звонок")
+    tasks = extract_tasks(llm, meeting)
+    assert len(llm.calls) == 4  # по запросу на окно
+    system, user = llm.calls[2]
+    assert system == prompts.TASK_SYSTEM
+    assert user == "Реплика: Иван подготовит отчёт к пятнице.\nОтвет:"
+    assert [(t.text, t.source.start if t.source else None) for t in tasks] == [
+        ("Иван — отчёт — к пятнице", 50),
+        ("Мария — звонок", 95),
+    ]
+
+
+def test_no_tasks(meeting: list[Segment]) -> None:
+    assert extract_tasks(FakeLLM("НЕТ"), meeting) == []
+
+
+def test_format_points() -> None:
+    points = [Point("отчёт", Window(50, 95, "...")), Point("без источника", None)]
+    assert format_points(points) == "- [00:50] отчёт\n- без источника"
