@@ -33,7 +33,7 @@ services:
 
   app:
     build: .
-    image: whisperllm:latest
+    image: ghcr.io/romadovairina/whisperllm:latest
     ports:
       # только с этого компьютера: у API нет авторизации. Открыть в сеть — убрать «127.0.0.1:»
       - "127.0.0.1:${VOICE_API_PORT:-8000}:8000"

@@ -14,6 +14,7 @@ import json
 import logging
 import platform
 import re
+import sys
 import time
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -55,7 +56,7 @@ class Result:
 
 def cpu_name() -> str:
     """Название процессора: «Intel(R) Core(TM) Ultra 7 155H», а не «Intel64 Family 6 ...»."""
-    if platform.system() == "Windows":
+    if sys.platform == "win32":
         import winreg
 
         key = winreg.OpenKey(
