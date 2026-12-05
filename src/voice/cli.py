@@ -22,7 +22,7 @@ from voice import __version__
 from voice.audio.convert import AudioConversionError
 from voice.config import Settings, get_settings
 from voice.llm.client import LLMError, llm_from_settings
-from voice.llm.qa import ask, extract_tasks, format_points, summarize
+from voice.llm.qa import Point, ask, extract_tasks, summarize
 from voice.log import setup_logging
 from voice.pipeline import get_embedder, pending_wav, save_transcript, transcribe_file
 from voice.transcript import db
@@ -98,7 +98,12 @@ def run_transcribe(args: argparse.Namespace, settings: Settings) -> int:
     wav = pending_wav(settings)
     try:
         segments = transcribe_file(
-            file, settings, args.model, args.language, args.workers, keep_wav=wav
+            file,
+            settings,
+            model=args.model,
+            language=args.language,
+            workers=args.workers,
+            keep_wav=wav,
         )
     except AudioConversionError as e:
         logger.error("audio conversion failed", extra={"file": str(file), "error": str(e)})
@@ -124,6 +129,13 @@ def run_search(args: argparse.Namespace, settings: Settings) -> int:
     return 0 if results else 1
 
 
+def format_points(points: list[Point]) -> str:
+    """Пункты конспекта или задачи для терминала: «- [12:30] текст»."""
+    return "\n".join(
+        f"- [{clock(p.source.start)}] {p.text}" if p.source else f"- {p.text}" for p in points
+    )
+
+
 def run_llm_command(args: argparse.Namespace, settings: Settings) -> int:
     """Команды ask / summary / tasks: достать транскрипт из базы и спросить LLM."""
     conn = db.connect(settings.db_path)
@@ -134,24 +146,35 @@ def run_llm_command(args: argparse.Namespace, settings: Settings) -> int:
         return 1
 
     llm = llm_from_settings(settings)
-    max_chars = settings.llm_max_context_chars
-    window = settings.window_seconds
+    s = settings
     try:
         # модель эмбеддингов скачается и загрузится при первом обращении к ней
         embedder = get_embedder(settings.embedding_model)
         if args.command == "ask":
             answer = ask(
-                llm, segments, args.question, max_chars, window, embedder, settings.search_top_k
+                llm,
+                segments,
+                args.question,
+                max_chars=s.llm_max_context_chars,
+                window_seconds=s.window_seconds,
+                embedder=embedder,
+                top_k=s.search_top_k,
             )
             # под ответом — фрагменты записи, на которых он основан (их и надо слушать)
             text = answer.text + "".join(
                 f"\n  [{clock(c.start)}-{clock(c.end)}] {c.text}" for c in answer.citations
             )
         elif args.command == "summary":
-            points = summarize(llm, segments, max_chars, window, embedder)
+            points = summarize(
+                llm,
+                segments,
+                max_chars=s.llm_max_context_chars,
+                window_seconds=s.window_seconds,
+                embedder=embedder,
+            )
             text = format_points(points) or "Не удалось составить конспект."
         else:
-            tasks = extract_tasks(llm, segments, window)
+            tasks = extract_tasks(llm, segments, window_seconds=s.window_seconds)
             text = format_points(tasks) or "Задач и поручений в записи не найдено."
     except LLMError:
         return 1  # подробности уже записаны в лог клиентом LLM

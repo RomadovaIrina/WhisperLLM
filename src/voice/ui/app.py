@@ -20,8 +20,8 @@ from voice.config import Settings
 from voice.llm.client import LLMError, llm_from_settings
 from voice.llm.embeddings import Embedder
 from voice.llm.qa import ChatModel, Point, ask, extract_tasks, summarize
-from voice.llm.windows import Window
 from voice.pipeline import (
+    Transcriber,
     audio_path,
     get_embedder,
     pending_wav,
@@ -35,7 +35,6 @@ from voice.transcript.models import Segment
 
 logger = logging.getLogger(__name__)
 
-Transcriber = Callable[..., list[Segment]]
 Choice = tuple[str, str]  # (подпись, значение) для Radio
 Message = dict[str, str]  # сообщение чата: {"role": "user" | "assistant", "content": ...}
 
@@ -56,19 +55,20 @@ def fragment_label(start: float, end: float, text: str, limit: int = 90) -> str:
     return f"[{clock(start)}–{clock(end)}] {short}"
 
 
-def fragment_choices(transcript_id: int, items: list[Window] | list[Segment]) -> list[Choice]:
-    return [
-        (fragment_label(w.start, w.end, w.text), fragment_ref(transcript_id, w.start, w.end))
-        for w in items
-    ]
+def choice(transcript_id: int, start: float, end: float, text: str) -> Choice:
+    """Пункт списка фрагментов: подпись «[мм:сс–мм:сс] текст» и что проиграть."""
+    return fragment_label(start, end, text), fragment_ref(transcript_id, start, end)
 
 
-def points_markdown(points: list[Point], empty: str) -> str:
+def points_view(transcript_id: int, points: list[Point], empty: str) -> tuple[str, list[Choice]]:
+    """Пункты конспекта или задачи: текст списком и фрагменты, откуда взят каждый пункт."""
     if not points:
-        return empty
-    return "\n".join(
+        return empty, []
+    text = "\n".join(
         f"- **[{clock(p.source.start)}]** {p.text}" if p.source else f"- {p.text}" for p in points
     )
+    refs = [choice(transcript_id, p.source.start, p.source.end, p.text) for p in points if p.source]
+    return text, refs
 
 
 class Assistant:
@@ -85,6 +85,8 @@ class Assistant:
         self._llm = llm
         self.transcriber = transcriber
         self._embedder = embedder
+        # сюда пишутся файлы для кнопки «Скачать» (для одной записи — каждый раз тот же файл)
+        self.export_dir = Path(tempfile.gettempdir()) / "voice-export"
 
     # --- записи ---
 
@@ -125,10 +127,10 @@ class Assistant:
             segments = self.transcriber(
                 file,
                 self.settings,
-                model,
-                language or None,
-                int(workers),
-                lambda done, total: progress((done, total), desc="Распознано кусков"),
+                model=model,
+                language=language or None,
+                workers=int(workers),
+                on_progress=lambda done, total: progress((done, total), desc="Распознано кусков"),
                 keep_wav=wav,
             )
         except AudioConversionError as e:
@@ -153,7 +155,8 @@ class Assistant:
 
     def export_file(self, transcript_id: int | None, fmt: str) -> str:
         segments = self.segments(transcript_id)
-        out = Path(tempfile.mkdtemp(prefix="voice-export-")) / f"transcript_{transcript_id}.{fmt}"
+        self.export_dir.mkdir(exist_ok=True)
+        out = self.export_dir / f"transcript_{transcript_id}.{fmt}"
         out.write_text(export(segments, fmt, title=f"Запись #{transcript_id}"), encoding="utf-8")
         return str(out)
 
@@ -180,13 +183,13 @@ class Assistant:
                 self.llm(),
                 segments,
                 question,
-                s.llm_max_context_chars,
-                s.window_seconds,
-                self.embedder(),
-                s.search_top_k,
+                max_chars=s.llm_max_context_chars,
+                window_seconds=s.window_seconds,
+                embedder=self.embedder(),
+                top_k=s.search_top_k,
             )
         except LLMError as e:
-            raise gr.Error(f"LLM-сервер недоступен: {e}") from e
+            raise gr.Error(str(e)) from e
         reply = answer.text
         if answer.citations:
             reply += "\n\n" + "\n".join(
@@ -197,7 +200,8 @@ class Assistant:
             {"role": "user", "content": question},
             {"role": "assistant", "content": reply},
         ]
-        return history, fragment_choices(transcript_id, answer.citations)
+        refs = [choice(transcript_id, c.start, c.end, c.text) for c in answer.citations]
+        return history, refs
 
     def summary(self, transcript_id: int | None) -> tuple[str, list[Choice]]:
         segments = self.segments(transcript_id)
@@ -205,35 +209,26 @@ class Assistant:
         s = self.settings
         try:
             points = summarize(
-                self.llm(), segments, s.llm_max_context_chars, s.window_seconds, self.embedder()
+                self.llm(),
+                segments,
+                max_chars=s.llm_max_context_chars,
+                window_seconds=s.window_seconds,
+                embedder=self.embedder(),
             )
         except LLMError as e:
-            raise gr.Error(f"LLM-сервер недоступен: {e}") from e
-        return points_markdown(points, "Не удалось составить конспект."), self.point_choices(
-            transcript_id, points
-        )
+            raise gr.Error(str(e)) from e
+        return points_view(transcript_id, points, "Не удалось составить конспект.")
 
     def tasks(self, transcript_id: int | None) -> tuple[str, list[Choice]]:
         segments = self.segments(transcript_id)
         assert transcript_id is not None
         try:
-            points = extract_tasks(self.llm(), segments, self.settings.window_seconds)
-        except LLMError as e:
-            raise gr.Error(f"LLM-сервер недоступен: {e}") from e
-        return points_markdown(points, "Задач и поручений не найдено."), self.point_choices(
-            transcript_id, points
-        )
-
-    @staticmethod
-    def point_choices(transcript_id: int, points: list[Point]) -> list[Choice]:
-        return [
-            (
-                fragment_label(p.source.start, p.source.end, p.text),
-                fragment_ref(transcript_id, p.source.start, p.source.end),
+            points = extract_tasks(
+                self.llm(), segments, window_seconds=self.settings.window_seconds
             )
-            for p in points
-            if p.source
-        ]
+        except LLMError as e:
+            raise gr.Error(str(e)) from e
+        return points_view(transcript_id, points, "Задач и поручений не найдено.")
 
     # --- поиск и прослушивание ---
 

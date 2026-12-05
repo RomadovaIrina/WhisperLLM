@@ -33,7 +33,7 @@ def test_transcribe_file_uses_pool_for_several_workers(
         calls.append((model, workers, language))
         on_progress = kw["on_progress"]
         assert callable(on_progress)
-        on_progress(1, 3, [])
+        on_progress(1, 3)
         return [Segment(0.0, 1.0, "раз")]
 
     monkeypatch.setattr(pipeline, "to_wav", lambda src, dst: src)
@@ -64,3 +64,13 @@ def test_serve_command(monkeypatch: pytest.MonkeyPatch) -> None:
     assert cli.main(["serve", "--port", "9000"]) == 0
     assert calls[0]["host"] == "127.0.0.1"
     assert calls[0]["port"] == 9000
+
+
+def test_empty_language_means_autodetect(
+    monkeypatch: pytest.MonkeyPatch, audio_file: Path, fake_model: FakeWhisperModel
+) -> None:
+    # VOICE_WHISPER_LANGUAGE= (пусто) — это "", а whisper ждёт None, чтобы определить язык сам
+    monkeypatch.setattr(pipeline, "to_wav", lambda src, dst: src)
+    monkeypatch.setattr(pipeline, "load_model", lambda name: fake_model)
+    pipeline.transcribe_file(audio_file, Settings(whisper_language=""))
+    assert fake_model.calls[0]["language"] is None

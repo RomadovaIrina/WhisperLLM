@@ -24,7 +24,8 @@ from pathlib import Path
 
 import numpy as np
 
-from voice.audio.parallel import SAMPLE_RATE, transcribe_parallel
+from voice.audio.convert import SAMPLE_RATE, write_wav
+from voice.audio.parallel import transcribe_parallel
 from voice.audio.transcribe import load_model, transcribe
 from voice.bench import fleurs
 from voice.bench.wer import corpus_wer, hardware
@@ -50,11 +51,7 @@ def build_recording(seconds: float, out: Path) -> tuple[Path, str]:
         parts += [decode_audio(str(r.path), sampling_rate=SAMPLE_RATE), gap]
     audio = np.concatenate(parts)
     out.parent.mkdir(parents=True, exist_ok=True)
-    with wave.open(str(out), "wb") as f:
-        f.setnchannels(1)
-        f.setsampwidth(2)
-        f.setframerate(SAMPLE_RATE)
-        f.writeframes((np.clip(audio, -1, 1) * 32767).astype(np.int16).tobytes())
+    write_wav(out, audio)
     logger.info(
         "recording built",
         extra={"file": str(out), "phrases": len(rows), "seconds": round(len(audio) / SAMPLE_RATE)},

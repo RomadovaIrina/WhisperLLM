@@ -65,7 +65,7 @@ def test_transcribe_parallel(monkeypatch: pytest.MonkeyPatch) -> None:
         "base",
         workers=2,
         language="ru",
-        on_progress=lambda done, total, new: progress.append((done, total)),
+        on_progress=lambda done, total: progress.append((done, total)),
         pool=ThreadPoolExecutor,
     )
     # куски: 0-100 и 110-200 (вместе 200 > 120 — разрезаны в паузе), 205-290
@@ -94,3 +94,10 @@ def test_cli_uses_parallel_with_workers(
     assert main(["transcribe", str(audio_file), "--workers", "4", "--language", "ru"]) == 0
     assert calls == [("base", 4, "ru")]
     assert "параллельно" in capsys.readouterr().out
+
+
+def test_process_pool_uses_spawn() -> None:
+    # в Docker (Linux) иначе был бы fork процесса с потоками сервера
+    from voice.audio.parallel import process_pool
+
+    assert process_pool.keywords["mp_context"].get_start_method() == "spawn"

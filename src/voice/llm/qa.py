@@ -36,7 +36,8 @@ class ChatModel(Protocol):
 class Answer:
     text: str
     found: bool = True  # False — в записи нет ответа (или нет такого момента)
-    sources: list[Window] = field(default_factory=list)  # фрагменты, которые видела модель
+    # фрагменты, которые видела модель (для логов и тестов: что попало в промпт)
+    sources: list[Window] = field(default_factory=list)
     citations: list[Window] = field(default_factory=list)  # фрагменты, которые надо проиграть
 
 
@@ -51,6 +52,15 @@ class Point:
 def is_russian(text: str) -> bool:
     return re.search(r"[а-яё]", text.lower()) is not None
 
+
+# маркер пункта списка в начале строки: «- », «* », «• », «1. », «2) »
+LIST_MARKER_RE = re.compile(r"^\s*(?:[-*•]|\d+[.)])\s*")
+
+# метка-ссылка, которую модель ставит в пункте сама: «[00:45]», «[00:00-00:44]», «(1:02:03)»,
+# или время в самом начале пункта: «00:45 — Переезд офиса». Время внутри фразы
+# («совещание перенесли на 12:30») — часть смысла, его не трогаем.
+TIME_SPAN = rf"{TIME_RE.pattern}(?:\s*[-–—]\s*{TIME_RE.pattern})?"
+CITATION_RE = re.compile(rf"\s*[\[(]\s*{TIME_SPAN}\s*[\])]|^\s*{TIME_SPAN}\s*[:\-–—]?\s*")
 
 # одно и то же слово 4+ раза подряд: «арктического арктического арктического ...»
 LOOP_RE = re.compile(r"\b(\w{3,})(?:[\s,]+\1\b){3,}", re.IGNORECASE)
@@ -73,20 +83,23 @@ def cut_loop(text: str) -> str:
 def clean(text: str, drop_times: bool = False) -> str:
     """Убрать то, что маленькая модель любит дописывать: «Ответ:», маркер списка.
 
-    drop_times — убрать и тайм-коды вроде [00:45-01:29]: в пунктах конспекта модель часто ставит
-    неверное время, а правильное код подставит сам. В ответах и задачах время не трогаем:
-    это может быть «на 07:50 говорили...» или срок «к 12:00».
+    drop_times — убрать метки-ссылки вроде [00:45-01:29] (CITATION_RE): в пунктах конспекта
+    модель часто ставит неверное время, а правильное код подставит сам. Время внутри фразы
+    остаётся. В ответах и задачах метки не трогаем: это может быть «на 07:50 говорили...».
     """
     # Qwen-1.5B иногда повторяет вопрос из промпта: «Вопрос: ... (пустая строка) Ответ: ...»
     text = re.sub(r"^\s*(вопрос|question)\s*:[^\n]*\n+", "", text.strip(), flags=re.IGNORECASE)
     text = re.sub(r"^\s*(ответ|answer)\s*:\s*", "", text, flags=re.IGNORECASE)
-    text = re.sub(r"^\s*(?:[-*•]|\d+[.)])\s*", "", text)
+    text = LIST_MARKER_RE.sub("", text)
     if drop_times:
-        text = re.sub(rf"\[?{TIME_RE.pattern}(?:\s*-\s*{TIME_RE.pattern})?\]?", "", text)
+        text = CITATION_RE.sub("", text)
     text = cut_loop(text).strip(" \t-—:")
     # ответ целиком в кавычках: "За церемонию. ..." — кавычки лишние
     if len(text) > 1 and text[0] in '"«' and text[-1] in '"»':
         text = text[1:-1].strip()
+    # одна непарная кавычка в конце: «...конкретные вопросы."» (видели в ответе Qwen-1.5B)
+    if text.endswith('"') and text.count('"') % 2 == 1:
+        text = text[:-1].rstrip()
     return text
 
 
@@ -184,9 +197,13 @@ def bullets(text: str) -> list[str]:
     На записи из несвязанных фраз и Qwen-1.5B, и Qwen-3B начинали повторять одни и те же пункты,
     пока не упирались в max_tokens. Поэтому повторы убираем, а пункт, который совпадает
     с началом уже взятого, — это последний, оборванный лимитом («Мутации и их»), его тоже.
+    Если в ответе есть строки-пункты («- ...», «1. ...»), остальные строки — это вступление
+    модели вроде «Вот конспект:», а не пункты.
     """
+    lines = text.splitlines()
+    marked = [line for line in lines if LIST_MARKER_RE.match(line)]
     kept: list[str] = []
-    for line in text.splitlines():
+    for line in marked or lines:
         line = clean(line, drop_times=True)
         key = line.lower().rstrip(" .…")
         if len(line) > 3 and not any(k.lower().startswith(key) for k in kept):
@@ -203,18 +220,55 @@ def summarize(
 ) -> list[Point]:
     """Конспект: пункты с фрагментами записи.
 
-    Длинная запись: конспект каждой части, потом их объединение (map-reduce).
+    Длинная запись: конспект каждой части, потом их объединение (map-reduce, merge_points).
     """
     windows = group_windows(segments, window_seconds)
     chunks = chunk_windows(windows, max_chars)
     parts = []
     for chunk in chunks:
-        user = prompts.TRANSCRIPT_USER.format(transcript=format_windows(chunk))
+        user = prompts.SUMMARY_USER.format(transcript=format_windows(chunk))
         parts.append(llm.chat(prompts.SUMMARY_SYSTEM, user))
+    points = [b for part in parts for b in bullets(part)]
     if len(parts) > 1:
-        merged = "\n".join(f"- {b}" for part in parts for b in bullets(part))
-        parts = [llm.chat(prompts.SUMMARY_MERGE_SYSTEM, merged)]
-    return [Point(b, best_match(b, windows, embedder)) for part in parts for b in bullets(part)]
+        points = merge_points(llm, points, max_chars)
+    return [Point(b, best_match(b, windows, embedder)) for b in points]
+
+
+def pack_points(points: list[str], max_chars: int) -> list[str]:
+    """Пункты строками «- пункт», пачками не длиннее max_chars (длинный пункт обрезается)."""
+    batches: list[str] = []
+    lines: list[str] = []
+    size = 0
+    for point in points:
+        line = f"- {point}"[:max_chars]
+        if lines and size + len(line) > max_chars:
+            batches.append("\n".join(lines))
+            lines, size = [], 0
+        lines.append(line)
+        size += len(line) + 1  # + перевод строки
+    if lines:
+        batches.append("\n".join(lines))
+    return batches
+
+
+def merge_points(
+    llm: ChatModel, points: list[str], max_chars: int, max_rounds: int = 3
+) -> list[str]:
+    """Объединить пункты частей в один конспект; ни один запрос не длиннее max_chars.
+
+    Если пункты не влезают в один запрос, модель сжимает их пачками, и так по кругу,
+    пока всё не поместится в одну пачку. Модель, которая не сокращает пункты,
+    не зациклит это: после max_rounds кругов возвращаем то, что есть.
+    """
+    for _ in range(max_rounds):
+        batches = pack_points(points, max_chars)
+        merged = [
+            b for batch in batches for b in bullets(llm.chat(prompts.SUMMARY_MERGE_SYSTEM, batch))
+        ]
+        if len(batches) <= 1:
+            return merged
+        points = merged
+    return points
 
 
 def parse_task(text: str) -> str | None:
@@ -244,10 +298,3 @@ def extract_tasks(
         extra={"tasks": len(tasks), "seconds": round(time.perf_counter() - started, 1)},
     )
     return tasks
-
-
-def format_points(points: list[Point]) -> str:
-    """«- [12:30] текст» — для командной строки."""
-    return "\n".join(
-        f"- [{clock(p.source.start)}] {p.text}" if p.source else f"- {p.text}" for p in points
-    )

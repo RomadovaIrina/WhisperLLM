@@ -47,7 +47,7 @@ class Settings(BaseSettings):
     # HTTP API (voice serve)
     api_host: str = "127.0.0.1"  # 0.0.0.0 — принимать запросы с других машин (нужно в Docker)
     api_port: int = 8000
-    max_upload_mb: int = 500  # час mp3 — около 60 МБ, час WAV 16 кГц — около 115 МБ
+    max_upload_mb: int = 200  # как в задании; час mp3 — около 60 МБ, час WAV 16 кГц — около 115 МБ
 
     log_level: str = "INFO"
 

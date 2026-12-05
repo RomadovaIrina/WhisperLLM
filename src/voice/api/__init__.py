@@ -1,1 +1,4 @@
-"""HTTP API на FastAPI: /transcribe, /transcripts/{id}, /transcripts/{id}/ask."""
+"""HTTP API на FastAPI: распознавание (в фоне), транскрипты, поиск, вопросы, конспект, задачи.
+
+Полный список запросов — в документации, которую FastAPI строит сам: /docs.
+"""

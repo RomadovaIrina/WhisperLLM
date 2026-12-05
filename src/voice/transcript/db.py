@@ -30,7 +30,10 @@ def connect(path: Path | str) -> sqlite3.Connection:
     """Открыть базу (":memory:" — для тестов) и создать таблицы, если их нет."""
     if str(path) != ":memory:":
         Path(path).parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(path)
+    # FastAPI открывает соединение (зависимость) в одном потоке, а обработчик и закрытие
+    # выполняет в других. Соединение всё равно у каждого запроса своё и используется
+    # по очереди, поэтому проверку «только в своём потоке» выключаем.
+    conn = sqlite3.connect(path, check_same_thread=False)
     conn.execute("PRAGMA foreign_keys = ON")
     conn.executescript(SCHEMA)
     return conn

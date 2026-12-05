@@ -65,8 +65,9 @@ class E5Embedder:
         tokenizer.enable_truncation(max_length=self.max_tokens)
         tokenizer.enable_padding(pad_id=tokenizer.token_to_id("<pad>"), pad_token="<pad>")
         model_path = hf_hub_download(self.model_id, "onnx/model.onnx")
-        self._session = ort.InferenceSession(model_path, providers=["CPUExecutionProvider"])
         self._tokenizer = tokenizer
+        # сессия — последней: по ней embed() решает, что модель уже загружена
+        self._session = ort.InferenceSession(model_path, providers=["CPUExecutionProvider"])
         logger.info(
             "embedding model loaded",
             extra={"model": self.model_id, "seconds": round(time.perf_counter() - started, 2)},

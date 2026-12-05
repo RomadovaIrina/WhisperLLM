@@ -8,12 +8,13 @@ import logging
 import subprocess
 import wave
 from pathlib import Path
+from typing import BinaryIO
 
 import numpy as np
 
 logger = logging.getLogger(__name__)
 
-SAMPLE_RATE = 16000
+SAMPLE_RATE = 16000  # whisper работает с 16 кГц; так же хранятся WAV записей
 
 
 class AudioConversionError(Exception):
@@ -42,10 +43,20 @@ def decode_with_av(src: Path, dst: Path) -> Path:
         audio = decode_audio(str(src), sampling_rate=SAMPLE_RATE)
     except Exception as e:  # PyAV бросает свои ошибки на битых и не-аудио файлах
         raise AudioConversionError(f"не удалось прочитать аудио: {e}") from e
-    with wave.open(str(dst), "wb") as f:
+    write_wav(dst, audio)
+    logger.info("converted to wav", extra={"src": str(src), "dst": str(dst), "via": "pyav"})
+    return dst
+
+
+def write_wav(target: Path | BinaryIO, samples: np.ndarray) -> None:
+    """Записать отсчёты в WAV 16 кГц моно (в файл или в буфер в памяти).
+
+    float-отсчёты (от -1 до 1, так их отдаёт PyAV) переводятся в 16-битные целые.
+    """
+    if samples.dtype != np.int16:
+        samples = (np.clip(samples, -1, 1) * 32767).astype(np.int16)
+    with wave.open(str(target) if isinstance(target, Path) else target, "wb") as f:
         f.setnchannels(1)
         f.setsampwidth(2)
         f.setframerate(SAMPLE_RATE)
-        f.writeframes((np.clip(audio, -1, 1) * 32767).astype(np.int16).tobytes())
-    logger.info("converted to wav", extra={"src": str(src), "dst": str(dst), "via": "pyav"})
-    return dst
+        f.writeframes(samples.tobytes())

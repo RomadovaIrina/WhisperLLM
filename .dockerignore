@@ -9,3 +9,8 @@ __pycache__
 data
 models
 tests
+benchmarks
+htmlcov
+.coverage
+Dockerfile
+docker-compose.yml

@@ -16,14 +16,14 @@ import sqlite3
 import tempfile
 import threading
 import uuid
-from collections.abc import AsyncIterator, Callable, Iterator
+from collections.abc import AsyncIterator, Iterator
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Annotated, Literal
 
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, Request, UploadFile
-from fastapi.responses import PlainTextResponse, RedirectResponse, Response
+from fastapi.responses import JSONResponse, PlainTextResponse, RedirectResponse, Response
 from pydantic import BaseModel, Field
 
 from voice import __version__
@@ -34,9 +34,10 @@ from voice.llm.embeddings import Embedder
 from voice.llm.qa import ChatModel, Point, ask, extract_tasks, summarize
 from voice.llm.windows import Window
 from voice.pipeline import (
-    Progress,
+    Transcriber,
     audio_path,
     get_embedder,
+    pending_wav,
     read_fragment,
     save_transcript,
     transcribe_file,
@@ -48,7 +49,6 @@ from voice.transcript.models import Segment
 
 logger = logging.getLogger(__name__)
 
-Transcriber = Callable[..., list[Segment]]  # как voice.pipeline.transcribe_file
 CHUNK = 1 << 20  # загрузка копируется на диск кусками по 1 МБ
 
 
@@ -154,24 +154,35 @@ class Jobs:
         job = Job(id=uuid.uuid4().hex, status="queued", filename=filename)
         with self.lock:
             self.jobs[job.id] = job
-        self.executor.submit(self.run, job.id, path, model, language, workers)
+        self.executor.submit(self.run, job.id, path, filename, model, language, workers)
         return job
 
     def run(
-        self, job_id: str, path: Path, model: str | None, language: str | None, workers: int | None
+        self,
+        job_id: str,
+        path: Path,
+        filename: str,
+        model: str | None,
+        language: str | None,
+        workers: int | None,
     ) -> None:
         self.update(job_id, status="running")
-        progress: Progress = lambda done, total: self.update(  # noqa: E731
-            job_id, chunks_done=done, chunks_total=total
-        )
-        job = self.get(job_id)
-        assert job is not None
-        wav = self.settings.audio_dir / f"job-{job_id}.wav"  # после сохранения станет <id>.wav
+
+        def progress(done: int, total: int) -> None:
+            self.update(job_id, chunks_done=done, chunks_total=total)
+
+        wav = pending_wav(self.settings)  # после сохранения станет data/audio/<id>.wav
         try:
             segments = self.transcriber(
-                path, self.settings, model, language, workers, progress, keep_wav=wav
+                path,
+                self.settings,
+                model=model,
+                language=language,
+                workers=workers,
+                on_progress=progress,
+                keep_wav=wav,
             )
-            transcript_id = save_transcript(self.settings, job.filename, segments, wav)
+            transcript_id = save_transcript(self.settings, filename, segments, wav)
             self.update(job_id, status="done", transcript_id=transcript_id)
             logger.info("job done", extra={"job_id": job_id, "transcript_id": transcript_id})
         except AudioConversionError as e:
@@ -182,7 +193,7 @@ class Jobs:
             logger.exception("job crashed", extra={"job_id": job_id})
         finally:
             shutil.rmtree(path.parent, ignore_errors=True)  # временный каталог с загрузкой
-            wav.unlink(missing_ok=True)  # остаётся, только если задача упала
+            wav.unlink(missing_ok=True)  # после успеха его уже нет: он стал <id>.wav
 
     def shutdown(self) -> None:
         self.executor.shutdown(wait=False, cancel_futures=True)
@@ -219,7 +230,8 @@ def create_app(
     )
 
     def get_conn() -> Iterator[sqlite3.Connection]:
-        # своё соединение на запрос: sqlite3 не любит, когда одно соединение делят потоки
+        # своё соединение на каждый запрос: одно общее соединение запросы использовали бы
+        # одновременно. Почему поток может быть другим — см. db.connect
         conn = db.connect(settings.db_path)
         try:
             yield conn
@@ -234,15 +246,20 @@ def create_app(
     def search_model() -> Embedder | None:
         return embedder or get_embedder(settings.embedding_model)
 
-    def load_segments(conn: sqlite3.Connection, transcript_id: int) -> list[Segment]:
-        if db.get_transcript(conn, transcript_id) is None:
+    def require_transcript(conn: sqlite3.Connection, transcript_id: int) -> db.TranscriptInfo:
+        info = db.get_transcript(conn, transcript_id)
+        if info is None:
             raise HTTPException(404, f"транскрипт {transcript_id} не найден")
+        return info
+
+    def load_segments(conn: sqlite3.Connection, transcript_id: int) -> list[Segment]:
+        require_transcript(conn, transcript_id)
         return db.get_segments(conn, transcript_id)
 
     @app.exception_handler(LLMError)
-    def llm_error(_: Request, exc: LLMError) -> PlainTextResponse:
+    def llm_error(_: Request, exc: LLMError) -> JSONResponse:
         # LLM-сервер не запущен или не ответил: это не ошибка клиента, а внешнего сервиса
-        return PlainTextResponse(f"LLM-сервер недоступен: {exc}", status_code=502)
+        return JSONResponse({"detail": str(exc)}, status_code=502)
 
     @app.get("/health")
     def health() -> dict[str, str]:
@@ -294,9 +311,7 @@ def create_app(
 
     @app.get("/transcripts/{transcript_id}")
     def get_transcript(conn: Conn, transcript_id: int) -> Transcript:
-        info = db.get_transcript(conn, transcript_id)
-        if info is None:
-            raise HTTPException(404, f"транскрипт {transcript_id} не найден")
+        info = require_transcript(conn, transcript_id)
         items = [fragment(s) for s in db.get_segments(conn, transcript_id)]
         return Transcript(**vars(info), items=items)
 
@@ -324,9 +339,7 @@ def create_app(
         format: Annotated[str, Query(pattern="^(" + "|".join(FORMATS) + ")$")] = "txt",
     ) -> str:
         """Транскрипт текстом: txt, srt, vtt (субтитры) или md."""
-        info = db.get_transcript(conn, transcript_id)
-        if info is None:
-            raise HTTPException(404, f"транскрипт {transcript_id} не найден")
+        info = require_transcript(conn, transcript_id)
         return export(db.get_segments(conn, transcript_id), format, title=info.filename)
 
     @app.get("/search")
@@ -350,10 +363,10 @@ def create_app(
             chat_model(),
             segments,
             body.question,
-            settings.llm_max_context_chars,
-            settings.window_seconds,
-            search_model(),
-            settings.search_top_k,
+            max_chars=settings.llm_max_context_chars,
+            window_seconds=settings.window_seconds,
+            embedder=search_model(),
+            top_k=settings.search_top_k,
         )
         return AnswerOut(
             answer=answer.text,
@@ -368,9 +381,9 @@ def create_app(
         points = summarize(
             chat_model(),
             segments,
-            settings.llm_max_context_chars,
-            settings.window_seconds,
-            search_model(),
+            max_chars=settings.llm_max_context_chars,
+            window_seconds=settings.window_seconds,
+            embedder=search_model(),
         )
         return points_out(points)
 
@@ -378,7 +391,8 @@ def create_app(
     def tasks(conn: Conn, transcript_id: int) -> PointsOut:
         """Задачи и поручения из записи (по одному запросу к LLM на каждые ~45 секунд)."""
         segments = load_segments(conn, transcript_id)
-        return points_out(extract_tasks(chat_model(), segments, settings.window_seconds))
+        tasks = extract_tasks(chat_model(), segments, window_seconds=settings.window_seconds)
+        return points_out(tasks)
 
     if ui:
         import gradio as gr

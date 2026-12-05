@@ -15,15 +15,16 @@ from pathlib import Path
 
 import numpy as np
 
-from voice.audio.convert import SAMPLE_RATE, to_wav
-from voice.audio.parallel import transcribe_parallel
+from voice.audio.convert import to_wav, write_wav
+from voice.audio.parallel import Progress, transcribe_parallel
 from voice.audio.transcribe import load_model, transcribe
 from voice.config import Settings
 from voice.llm.embeddings import E5Embedder
 from voice.transcript import db
 from voice.transcript.models import Segment
 
-Progress = Callable[[int, int], None]  # (готово кусков, всего кусков)
+# transcribe_file или её подмена в тестах; вызывается с именованными аргументами
+Transcriber = Callable[..., list[Segment]]
 
 
 def transcribe_file(
@@ -41,19 +42,14 @@ def transcribe_file(
     Бросает AudioConversionError, если файл не аудио.
     """
     model_name = model or settings.whisper_model
-    language = language or settings.whisper_language
+    # пустая строка (VOICE_WHISPER_LANGUAGE= в .env) — тоже «определить автоматически»
+    language = language or settings.whisper_language or None
     workers = workers or settings.transcribe_workers
     with tempfile.TemporaryDirectory() as tmp:
         wav = to_wav(file, Path(tmp) / "audio.wav")
         if workers > 1:
             segments = transcribe_parallel(
-                wav,
-                model_name,
-                workers,
-                language,
-                on_progress=lambda done, total, _: (
-                    on_progress(done, total) if on_progress else None
-                ),
+                wav, model_name, workers, language, on_progress=on_progress
             )
         else:
             segments = transcribe(load_model(model_name), wav, language=language)
@@ -100,14 +96,10 @@ def read_fragment(wav: Path, start: float, end: float) -> np.ndarray:
     return np.frombuffer(frames, dtype=np.int16)
 
 
-def wav_bytes(samples: np.ndarray, rate: int = SAMPLE_RATE) -> bytes:
-    """int16-отсчёты -> содержимое WAV-файла (для ответа HTTP)."""
+def wav_bytes(samples: np.ndarray) -> bytes:
+    """Отсчёты -> содержимое WAV-файла (для ответа HTTP)."""
     buffer = io.BytesIO()
-    with wave.open(buffer, "wb") as f:
-        f.setnchannels(1)
-        f.setsampwidth(2)
-        f.setframerate(rate)
-        f.writeframes(samples.astype(np.int16).tobytes())
+    write_wav(buffer, samples)
     return buffer.getvalue()
 
 

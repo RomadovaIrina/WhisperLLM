@@ -12,21 +12,23 @@
 """
 
 import logging
+import multiprocessing
 import time
 from collections.abc import Callable
 from concurrent.futures import Executor, ProcessPoolExecutor, as_completed
 from dataclasses import dataclass
+from functools import partial
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 import numpy.typing as npt
 
+from voice.audio.convert import SAMPLE_RATE
 from voice.transcript.models import Segment
 
 logger = logging.getLogger(__name__)
 
-SAMPLE_RATE = 16000
 Audio = npt.NDArray[np.float32]
 
 
@@ -81,7 +83,11 @@ def transcribe_chunk(audio: Audio, offset: float, language: str | None) -> list[
 
 # --- то, что выполняется в основном процессе ---
 
-Progress = Callable[[int, int, list[Segment]], None]  # (готово кусков, всего, новые сегменты)
+# Процессы всегда запускаются заново (spawn), как на Windows. На Linux по умолчанию fork —
+# копия родителя со всеми его потоками; в сервере (uvicorn, onnxruntime) это может зависнуть.
+process_pool = partial(ProcessPoolExecutor, mp_context=multiprocessing.get_context("spawn"))
+
+Progress = Callable[[int, int], None]  # (готово кусков, всего кусков)
 
 
 def transcribe_parallel(
@@ -92,7 +98,7 @@ def transcribe_parallel(
     cpu_threads: int = 4,
     max_chunk_seconds: float = 120.0,
     on_progress: Progress | None = None,
-    pool: Callable[..., Executor] = ProcessPoolExecutor,
+    pool: Callable[..., Executor] = process_pool,
 ) -> list[Segment]:
     """Распознать запись в workers процессах. on_progress вызывается после каждого куска.
 
@@ -125,10 +131,9 @@ def transcribe_parallel(
             for c in chunks
         ]
         for done, future in enumerate(as_completed(futures), start=1):
-            new = future.result()
-            segments.extend(new)
+            segments.extend(future.result())
             if on_progress:
-                on_progress(done, len(chunks), new)
+                on_progress(done, len(chunks))
 
     segments.sort(key=lambda s: s.start)  # куски заканчиваются в произвольном порядке
     logger.info(

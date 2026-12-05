@@ -1,6 +1,7 @@
 import pytest
 
 from voice.llm.retrieval import (
+    asked_moment,
     best_match,
     parse_times,
     rank_semantic,
@@ -37,6 +38,25 @@ def windows() -> list[Window]:
 )
 def test_parse_times(text: str, expected: list[float]) -> None:
     assert parse_times(text) == expected
+
+
+@pytest.mark.parametrize(
+    ("question", "expected"),
+    [
+        ("Что было на 12:30?", 750.0),
+        ("А что говорили в 1:02:03", 3723.0),
+        ("What was said at 0:45?", 45.0),
+        ("Что нужно сделать к 12:00?", None),  # срок, а не момент записи
+        ("О чём шла речь на 5:00?", 300.0),
+        ("Что обсуждали около 2:00 в записи?", 120.0),
+        # время события, а не позиция в записи: вопрос по содержанию
+        ("Встречу перенесли с 10:00 на 11:30?", None),
+        ("Совещание в 15:00 отменили?", None),
+        ("про погоду", None),
+    ],
+)
+def test_asked_moment(question: str, expected: float | None) -> None:
+    assert asked_moment(question) == expected
 
 
 @pytest.mark.parametrize(("t", "expected"), [(0, 0), (60, 1), (137, 3), (180, 3), (181, None)])

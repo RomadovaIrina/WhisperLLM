@@ -1,0 +1,60 @@
+# Голосовой ассистент целиком: приложение (веб-интерфейс + API) и LLM-сервер Ollama.
+#
+#   docker compose up -d --build        # первый запуск: сборка образа и скачивание модели LLM
+#   открыть http://localhost:8000       # веб-интерфейс; API — http://localhost:8000/docs
+#   docker compose down                 # остановить (записи и модели остаются в томах)
+#
+# Модель LLM меняется переменной окружения или строкой в .env рядом с этим файлом:
+#   VOICE_LLM_MODEL=qwen2.5:3b docker compose up -d
+
+services:
+  ollama:
+    image: ollama/ollama:latest
+    volumes:
+      - ollama:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  # Одноразовая служба: скачать модель в том ollama (если она уже там — за секунды).
+  # Нужен интернет: ollama pull сверяется с реестром моделей, без сети app не запустится.
+  ollama-pull:
+    image: ollama/ollama:latest
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    command: ["pull", "${VOICE_LLM_MODEL:-qwen2.5:1.5b}"]
+    depends_on:
+      ollama:
+        condition: service_healthy
+    restart: "no"
+
+  app:
+    build: .
+    image: whisperllm:latest
+    ports:
+      # только с этого компьютера: у API нет авторизации. Открыть в сеть — убрать «127.0.0.1:»
+      - "127.0.0.1:${VOICE_API_PORT:-8000}:8000"
+    environment:
+      VOICE_LLM_BASE_URL: http://ollama:11434/v1
+      VOICE_LLM_MODEL: ${VOICE_LLM_MODEL:-qwen2.5:1.5b}
+      VOICE_WHISPER_MODEL: ${VOICE_WHISPER_MODEL:-base}
+      VOICE_TRANSCRIBE_WORKERS: ${VOICE_TRANSCRIBE_WORKERS:-1}
+      VOICE_LOG_LEVEL: ${VOICE_LOG_LEVEL:-INFO}
+    volumes:
+      - voice-data:/data
+      - voice-models:/models
+    depends_on:
+      ollama-pull:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+volumes:
+  # имя как в документации Ollama (docker run -v ollama:/root/.ollama): если Ollama уже
+  # запускали так, скачанные модели подхватятся
+  ollama:
+    name: ollama
+  voice-data:
+  voice-models:

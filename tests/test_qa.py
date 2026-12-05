@@ -7,7 +7,6 @@ from voice.llm.qa import (
     bullets,
     clean,
     extract_tasks,
-    format_points,
     grounded,
     is_no_answer,
     parse_task,
@@ -107,6 +106,22 @@ def test_grounded(retell: str, expected: str) -> None:
     assert grounded(retell, source) == expected
 
 
+def test_deadline_is_not_a_moment_of_recording(meeting: list[Segment]) -> None:
+    # «к 12:00» — срок; раньше код искал момент 12:00 в трёхминутной записи и отвечал «нет такого»
+    answer = ask(FakeLLM("Иван подготовит отчёт к пятнице."), meeting, "Что сделать к 12:00?")
+    assert answer.found
+    assert answer.text == "Иван подготовит отчёт к пятнице."
+
+
+def test_event_time_is_not_a_moment_of_recording(meeting: list[Segment]) -> None:
+    # «на 11:30» здесь — новое время встречи; раньше это читалось как момент записи 11:30
+    llm = FakeLLM("Встречу перенесли на 11:30.")
+    answer = ask(llm, meeting, "Встречу перенесли с 10:00 на 11:30?")
+    assert answer.found
+    assert answer.text == "Встречу перенесли на 11:30."
+    assert llm.calls[0][0] == prompts.QA_SYSTEM  # обычный вопрос, не пересказ момента
+
+
 def test_time_outside_recording_does_not_call_llm(meeting: list[Segment]) -> None:
     llm = FakeLLM()
     answer = ask(llm, meeting, "Что было на 45:00?")
@@ -169,6 +184,11 @@ def test_empty_transcript() -> None:
         ("На 07:50 говорили о ценах.", "На 07:50 говорили о ценах."),  # время в ответе остаётся
         ('"За церемонию. Были разногласия."', "За церемонию. Были разногласия."),
         ("«Ответ в кавычках»", "Ответ в кавычках"),
+        (
+            'Излагать свои взгляды на конкретные вопросы."',
+            "Излагать свои взгляды на конкретные вопросы.",
+        ),
+        ('Спели песню "Хоп"', 'Спели песню "Хоп"'),  # парные кавычки — не трогаем
         ("Спели песню «Хоп».", "Спели песню «Хоп»."),  # кавычка только в конце — не трогаем
         # настоящее зацикливание Qwen-1.5B на пересказе: обрезаем до последнего предложения
         (
@@ -192,7 +212,31 @@ def test_is_no_answer() -> None:
 
 def test_bullets_drop_model_timestamps() -> None:
     text = "Вот конспект:\n- [00:00-00:44] Переезд офиса.\n\n2. [05:15] Корпоратив перенесли.\n-"
-    assert bullets(text) == ["Вот конспект", "Переезд офиса.", "Корпоратив перенесли."]
+    # «Вот конспект:» — вступление модели, а не пункт
+    assert bullets(text) == ["Переезд офиса.", "Корпоратив перенесли."]
+    # список без маркеров — каждая строка считается пунктом
+    assert bullets("Переезд офиса.\nКорпоратив перенесли.") == [
+        "Переезд офиса.",
+        "Корпоратив перенесли.",
+    ]
+
+
+@pytest.mark.parametrize(
+    ("line", "expected"),
+    [
+        # время из разговора — часть смысла, его не трогаем
+        ("- Совещание перенесли на 12:30.", "Совещание перенесли на 12:30."),
+        ("- Перерыв с 13:00-14:00.", "Перерыв с 13:00-14:00."),
+        # метки, которые модель ставит сама, убираем
+        ("- [00:45] Переезд офиса.", "Переезд офиса."),
+        ("- Переезд офиса [00:45-01:29].", "Переезд офиса."),
+        ("- (1:02:03) Переезд офиса.", "Переезд офиса."),
+        ("- 00:45 — Переезд офиса.", "Переезд офиса."),
+        ("- 00:00-00:44: Переезд офиса.", "Переезд офиса."),
+    ],
+)
+def test_bullets_keep_real_times(line: str, expected: str) -> None:
+    assert bullets(line) == [expected]
 
 
 def test_bullets_drop_repeated_and_cut_off_points() -> None:
@@ -236,6 +280,28 @@ def test_summary_long_is_map_reduce(meeting: list[Segment]) -> None:
     assert points[0].source is not None and points[0].source.start == 50
 
 
+PART = "- первый длинный пункт части\n- второй длинный пункт части"
+
+
+def test_summary_merge_stays_within_budget(meeting: list[Segment]) -> None:
+    # пункты 4 частей вместе (8 × 28 символов) не влезают в 60: сжимаем пачками, потом итог
+    squeezed = ["- сжато А", "- сжато Б", "- сжато В", "- сжато Г"]
+    llm = FakeLLM(PART, PART, PART, PART, *squeezed, "- итог про отчёт")
+    points = summarize(llm, meeting, max_chars=60, window_seconds=45)
+    merges = [user for system, user in llm.calls if system == prompts.SUMMARY_MERGE_SYSTEM]
+    assert all(len(user) <= 60 for user in merges)
+    assert len(merges) == 5  # 4 пачки по 2 пункта + итоговое объединение
+    assert merges[-1] == "\n".join(squeezed)
+    assert [p.text for p in points] == ["итог про отчёт"]
+
+
+def test_summary_merge_stops_if_model_does_not_shorten(meeting: list[Segment]) -> None:
+    llm = FakeLLM(PART)  # на любой запрос — два длинных пункта
+    points = summarize(llm, meeting, max_chars=60, window_seconds=45)
+    assert len(llm.calls) == 4 + 3 * 4  # 4 части + не больше 3 кругов по 4 пачки
+    assert points
+
+
 @pytest.mark.parametrize(
     ("reply", "task"),
     [
@@ -269,6 +335,8 @@ def test_no_tasks(meeting: list[Segment]) -> None:
     assert extract_tasks(FakeLLM("НЕТ"), meeting) == []
 
 
-def test_format_points() -> None:
+def test_format_points_for_terminal() -> None:
+    from voice.cli import format_points
+
     points = [Point("отчёт", Window(50, 95, "...")), Point("без источника", None)]
     assert format_points(points) == "- [00:50] отчёт\n- без источника"

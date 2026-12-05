@@ -1,8 +1,11 @@
 """Выбор фрагментов транскрипта, которые пойдут в промпт.
 
 Три случая:
-- в вопросе есть время ("что было на 12:30?") — берём окно с этим моментом (без соседей:
-  на настоящей Qwen-1.5B соседние окна сбивали модель, и она пересказывала не то окно);
+- вопрос про момент записи ("что было на 12:30?") — берём окно с этим моментом (без соседей:
+  на настоящей Qwen-1.5B соседние окна сбивали модель, и она пересказывала не то окно).
+  Время считается моментом записи, только если перед ним «на / в / около / at» и в вопросе
+  больше ничего нет, кроме «что было / что обсуждали». «Что сделать к 12:00?» (срок) и
+  «Встречу перенесли с 10:00 на 11:30?» (время события) идут обычным путём;
 - транскрипт короткий — отдаём модели целиком;
 - транскрипт длинный — ищем окна, близкие к вопросу по смыслу (эмбеддинги multilingual-e5-small);
   если модель эмбеддингов не задана — окна, где встречаются слова из вопроса.
@@ -14,8 +17,9 @@ from dataclasses import dataclass
 from voice.llm.embeddings import Embedder
 from voice.llm.windows import Window, format_window
 
-# 12:30, 1:02:03; не путаем с частью длинного числа вроде 10:20:30:40
-TIME_RE = re.compile(r"(?<![\d:])(?:(\d{1,2}):)?(\d{1,2}):(\d{2})(?![\d:])")
+# 12:30, 1:02:03; не путаем с частью длинного числа вроде 10:20:30:40.
+# Двоеточие сразу после времени допустимо: «00:00-00:44: Переезд офиса»
+TIME_RE = re.compile(r"(?<![\d:])(?:(\d{1,2}):)?(\d{1,2}):(\d{2})(?!:?\d)")
 
 # служебные слова вопросов — по ним искать бесполезно
 STOP_WORDS = {
@@ -24,6 +28,9 @@ STOP_WORDS = {
     "вообще", "такое", "какой", "какие", "какая", "или", "для", "его", "она", "они",
     "what", "was", "were", "said", "about", "the", "and", "did", "does", "how", "who",
 }  # fmt: skip
+
+# «на 12:30», «в 1:02:03», «около 5:00», «at 3:20» — вопрос про момент записи
+MOMENT_RE = re.compile(rf"\b(?:на|в|во|около|at|around)\s+{TIME_RE.pattern}", re.IGNORECASE)
 
 STEM_LENGTH = 5  # грубый «стемминг»: погода/погоду/погодой -> «погод»
 
@@ -46,19 +53,35 @@ def parse_times(text: str) -> list[float]:
     return result
 
 
-def window_at(windows: list[Window], t: float) -> int | None:
-    """Индекс окна, в которое попадает момент t (или ближайшего, если t в паузе между окнами)."""
-    if not windows or t > windows[-1].end:
+def asked_moment(question: str) -> float | None:
+    """Момент записи, о котором спрашивают («что было на 12:30?» -> 750.0), иначе None.
+
+    Если в вопросе есть другие слова по существу («встречу перенесли на 11:30?»), время —
+    это время события из разговора, а не позиция в записи.
+    """
+    match = MOMENT_RE.search(question)
+    if not match or stems(TIME_RE.sub(" ", question)) - MOMENT_WORDS:
         return None
-    for i, w in enumerate(windows):
-        if t <= w.end:
-            return i
-    return None  # недостижимо, оставлено для mypy
+    times = parse_times(match.group(0))
+    return times[0] if times else None
+
+
+def window_at(windows: list[Window], t: float) -> int | None:
+    """Индекс окна, в которое попадает момент t (если t в паузе между окнами — следующего)."""
+    return next((i for i, w in enumerate(windows) if t <= w.end), None)
 
 
 def stems(text: str) -> set[str]:
     words = re.findall(r"\w+", text.lower())
     return {w[:STEM_LENGTH] for w in words if len(w) >= 3 and w not in STOP_WORDS}
+
+
+# слова вопроса про сам момент записи: «о чём шла речь на 5:00?», «what happened at 1:30?»
+MOMENT_WORDS = stems(
+    "около происходило обсуждали обсуждалось звучало прозвучало чём чем шла речь "
+    "перескажи расскажи минуте моменте секунде "
+    "around happened happening discussed talked mentioned recording minute moment"
+)
 
 
 def rank_windows(windows: list[Window], question: str, top_k: int = 4) -> list[Window]:
@@ -111,12 +134,11 @@ def select_context(
     embedder: Embedder | None = None,
     top_k: int = 4,
 ) -> Context:
-    times = parse_times(question)
-    if times:
-        idx = window_at(windows, times[0])
-        if idx is None:
-            return Context(windows=[], mode="time", asked_time=times[0])
-        return Context(windows=[windows[idx]], mode="time", asked_time=times[0])
+    moment = asked_moment(question)
+    if moment is not None:
+        idx = window_at(windows, moment)
+        found = [] if idx is None else [windows[idx]]
+        return Context(windows=found, mode="time", asked_time=moment)
 
     if total_chars(windows) <= max_chars:
         return Context(windows=windows, mode="full")

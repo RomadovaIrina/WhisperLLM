@@ -2,6 +2,7 @@
 
 import time
 from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import httpx
@@ -118,6 +119,17 @@ def test_unknown_job_and_transcript(client: TestClient) -> None:
     assert client.post("/transcripts/42/summary").status_code == 404
 
 
+def test_concurrent_requests(client: TestClient, transcript_id: int) -> None:
+    # FastAPI открывает соединение в одном потоке, а обработчик выполняет в другом:
+    # раньше параллельные запросы падали с «SQLite objects created in a thread...»
+    def get(_: int) -> int:
+        return client.get("/transcripts").status_code
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        codes = list(pool.map(get, range(80)))
+    assert codes == [200] * 80
+
+
 def test_export(client: TestClient, transcript_id: int) -> None:
     srt = client.get(f"/transcripts/{transcript_id}/export", params={"format": "srt"})
     assert srt.status_code == 200
@@ -199,7 +211,9 @@ def test_llm_server_down_is_502(settings: Settings, transcript_id: int) -> None:
     with TestClient(create_app(settings, transcriber=fake_transcriber)) as client:
         response = client.post(f"/transcripts/{transcript_id}/ask", json={"question": "Погода?"})
     assert response.status_code == 502
-    assert "LLM-сервер недоступен" in response.text
+    detail = response.json()["detail"]  # ошибка — в JSON, как и остальные ошибки API
+    assert detail.startswith("LLM-сервер недоступен")
+    assert detail.count("LLM-сервер недоступен") == 1  # без повтора текста ошибки
 
 
 def test_openapi_docs(client: TestClient) -> None:

@@ -8,9 +8,9 @@ import numpy as np
 import pytest
 
 from voice.audio.convert import AudioConversionError
+from voice.audio.parallel import Progress
 from voice.config import Settings
 from voice.llm.embeddings import Vectors
-from voice.pipeline import Progress
 from voice.transcript.models import Segment
 
 
