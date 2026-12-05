@@ -192,7 +192,8 @@ def test_summary_and_tasks(settings: Settings, transcript_id: int) -> None:
 
         tasks = client.post(f"/transcripts/{transcript_id}/tasks").json()["points"]
         assert tasks[0]["text"] == "Ольга — отчёт"
-        assert tasks[0]["source"]["start"] == 0.0
+        assert len(tasks) == 1
+        assert tasks[0]["source"]["start"] == 50.0  # фраза, где Ольге поручили отчёт
 
 
 def test_empty_transcript(client: TestClient, settings: Settings) -> None:

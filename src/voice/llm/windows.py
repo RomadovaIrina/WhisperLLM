@@ -16,6 +16,20 @@ class Window:
     text: str
 
 
+def segments_in(windows: list[Window], segments: list[Segment]) -> list[Window]:
+    """Сегменты whisper (обычно по фразе), которые лежат внутри этих окон, — тоже как окна.
+
+    По ним код ищет точную ссылку. Сравнивать ответ с целым окном в 40 секунд хуже:
+    в настоящей записи окно с нужной фразой среди других новостей проигрывало e5
+    окну, где была похожая, но другая фраза.
+    """
+    return [
+        Window(s.start, s.end, s.text)
+        for s in segments
+        if any(w.start <= s.start and s.end <= w.end for w in windows)
+    ]
+
+
 def group_windows(segments: list[Segment], max_seconds: float = 45.0) -> list[Window]:
     """Склеить подряд идущие сегменты в окна не длиннее max_seconds.
 

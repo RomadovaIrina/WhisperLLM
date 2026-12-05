@@ -389,9 +389,14 @@ def create_app(
 
     @app.post("/transcripts/{transcript_id}/tasks")
     def tasks(conn: Conn, transcript_id: int) -> PointsOut:
-        """Задачи и поручения из записи (по одному запросу к LLM на каждые ~45 секунд)."""
+        """Задачи и поручения из записи, каждая — с фразой, где она прозвучала."""
         segments = load_segments(conn, transcript_id)
-        tasks = extract_tasks(chat_model(), segments, window_seconds=settings.window_seconds)
+        tasks = extract_tasks(
+            chat_model(),
+            segments,
+            window_seconds=settings.window_seconds,
+            embedder=search_model(),
+        )
         return points_out(tasks)
 
     if ui:

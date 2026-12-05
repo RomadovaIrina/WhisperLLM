@@ -10,12 +10,13 @@ from voice.llm.qa import (
     grounded,
     is_no_answer,
     parse_task,
+    parse_tasks,
     summarize,
 )
 from voice.llm.windows import Window
 from voice.transcript.models import Segment
 
-from .conftest import FakeEmbedder, FakeLLM
+from .conftest import FakeEmbedder, FakeLLM, RuleLLM
 
 
 @pytest.fixture
@@ -49,6 +50,22 @@ def test_ask_full_transcript_cites_supporting_window(
     assert system == prompts.QA_SYSTEM
     assert "[00:00-00:20] Добрый день, начинаем планёрку.\n[00:20-00:50] Завтра" in user
     assert user.endswith("Вопрос: Что говорили про погоду?\nОтвет:")
+
+
+def test_citation_is_the_supporting_sentence_not_a_diluted_window() -> None:
+    # Настоящая запись: e5 сравнивала ответ с целыми окнами по 40 с. Окно, где перенос встречи
+    # стоит среди других новостей, проиграло окну с другим «перенесли». Теперь ищем по сегментам.
+    segments = [
+        Segment(0, 8, "Встречу с заказчиком перенесли на 11:30."),
+        Segment(8, 40, "Охват вырос, сайт обновили, продажи растут, логотип новый."),
+        Segment(50, 58, "Совещание перенесли на пятницу."),
+    ]
+    embedder = FakeEmbedder(
+        [{"встреч"}, {"совещан"}, {"перенес"}, {"охват", "сайт", "продаж", "логотип"}]
+    )
+    llm = FakeLLM("Встречу перенесли на 11:30.")
+    answer = ask(llm, segments, "Встречу перенесли с 10:00 на 11:30?", embedder=embedder)
+    assert answer.citations == [Window(0, 8, "Встречу с заказчиком перенесли на 11:30.")]
 
 
 def test_ask_cites_by_words_without_embedder(meeting: list[Segment]) -> None:
@@ -318,17 +335,84 @@ def test_parse_task(reply: str, task: str | None) -> None:
     assert parse_task(reply) == task
 
 
+def test_parse_tasks_one_per_line() -> None:
+    reply = "ЗАДАЧА: Ольга — договор — до среды\nЗАДАЧА: Иван — отчёт — к пятнице\nЗАДАЧА: НЕТ"
+    assert parse_tasks(reply) == ["Ольга — договор — до среды", "Иван — отчёт — к пятнице"]
+    assert parse_tasks("НЕТ") == []
+
+
 def test_tasks_are_extracted_per_window(meeting: list[Segment]) -> None:
-    llm = FakeLLM("НЕТ", "НЕТ", "ЗАДАЧА: Иван — отчёт — к пятнице", "ЗАДАЧА: Мария — звонок")
+    llm = RuleLLM(
+        {
+            "Фрагмент: Иван": "ЗАДАЧА: Иван — отчёт — к пятнице",
+            "Фрагмент: Мария": "ЗАДАЧА: Мария — звонок",
+            "Реплика: Иван": "ЗАДАЧА: Иван — отчёт — к пятнице",
+            "Реплика: Мария": "ЗАДАЧА: Мария — звонок",
+        }
+    )
     tasks = extract_tasks(llm, meeting)
-    assert len(llm.calls) == 4  # по запросу на окно
-    system, user = llm.calls[2]
-    assert system == prompts.TASK_SYSTEM
-    assert user == "Реплика: Иван подготовит отчёт к пятнице.\nОтвет:"
+    assert [s for s, _ in llm.calls] == [prompts.TASK_SYSTEM] * 3 + [
+        prompts.TASK_CHECK_SYSTEM,
+        prompts.TASK_SYSTEM,
+        prompts.TASK_CHECK_SYSTEM,
+    ]  # по запросу на окно + проверка каждого кандидата
+    assert llm.calls[2][1] == "Фрагмент: Иван подготовит отчёт к пятнице.\nОтвет:"
+    assert llm.calls[3][1] == "Реплика: Иван подготовит отчёт к пятнице.\nОтвет:"
     assert [(t.text, t.source.start if t.source else None) for t in tasks] == [
         ("Иван — отчёт — к пятнице", 50),
         ("Мария — звонок", 95),
     ]
+
+
+@pytest.fixture
+def mixed_window() -> list[Segment]:
+    """Одно окно, как в настоящей записи: новости вперемешку с двумя поручениями."""
+    return [
+        Segment(168, 175, "Открываемость писем двадцать два процента."),
+        Segment(175, 183, "Ольга, до среды отправь договор юристам на проверку."),
+        Segment(183, 194, "Иван, подготовь отчёт по продажам к пятнице."),
+        Segment(194, 205, "Совещание по бюджету перенесли на 12:30 в четверг."),
+    ]
+
+
+def test_tasks_in_mixed_window_are_separate_and_checked(mixed_window: list[Segment]) -> None:
+    # настоящая Qwen-3B на таком окне выдавала и поручения, и «задачи» из новостей
+    window_reply = (
+        "ЗАДАЧА: Ольга — отправить договор юристам — до среды\n"
+        "ЗАДАЧА: Иван — подготовить отчёт по продажам — к пятнице\n"
+        "ЗАДАЧА: Совещание по бюджету — перенести — на 12:30"
+    )
+    llm = RuleLLM(
+        {
+            "Фрагмент:": window_reply,
+            "Реплика: Ольга": "ЗАДАЧА: Ольга — договор — до среды",
+            "Реплика: Иван": "ЗАДАЧА: Иван — отчёт — к пятнице",
+        }
+    )
+    tasks = extract_tasks(llm, mixed_window)
+    # каждое поручение — отдельно, со своей фразой записи; перенос совещания — не поручение
+    assert [(t.text, t.source) for t in tasks] == [
+        (
+            "Ольга — отправить договор юристам — до среды",
+            Window(175, 183, "Ольга, до среды отправь договор юристам на проверку."),
+        ),
+        (
+            "Иван — подготовить отчёт по продажам — к пятнице",
+            Window(183, 194, "Иван, подготовь отчёт по продажам к пятнице."),
+        ),
+    ]
+    checked = [u for s, u in llm.calls if s == prompts.TASK_CHECK_SYSTEM]
+    assert checked[2] == "Реплика: Совещание по бюджету перенесли на 12:30 в четверг.\nОтвет:"
+
+
+def test_facts_do_not_become_tasks(mixed_window: list[Segment]) -> None:
+    # модель назвала задачей новость: проверка по фразе её отбрасывает
+    llm = RuleLLM({"Фрагмент:": "ЗАДАЧА: Отдел — открываемость писем — двадцать два процента"})
+    assert extract_tasks(llm, mixed_window) == []
+    # кандидат без общих слов с записью даже не проверяется
+    llm = RuleLLM({"Фрагмент:": "ЗАДАЧА: Пётр — купить билеты — завтра"})
+    assert extract_tasks(llm, mixed_window) == []
+    assert [s for s, _ in llm.calls] == [prompts.TASK_SYSTEM]
 
 
 def test_no_tasks(meeting: list[Segment]) -> None:

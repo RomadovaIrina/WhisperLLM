@@ -87,6 +87,22 @@ class FakeLLM:
         return self.answers[min(len(self.calls) - 1, len(self.answers) - 1)]
 
 
+class RuleLLM:
+    """Подмена LLM, которая отвечает по тексту запроса: {"кусок запроса": "ответ"}.
+
+    Нужна, когда порядок запросов зависит от ответов (задачи: окно, потом проверка кандидатов).
+    """
+
+    def __init__(self, rules: dict[str, str], default: str = "НЕТ") -> None:
+        self.rules = rules
+        self.default = default
+        self.calls: list[tuple[str, str]] = []
+
+    def chat(self, system: str, user: str) -> str:
+        self.calls.append((system, user))
+        return next((a for key, a in self.rules.items() if key in user), self.default)
+
+
 def completion_json(content: str) -> dict[str, object]:
     """Ответ /v1/chat/completions в формате OpenAI — так отвечают Ollama, llama.cpp, vLLM."""
     return {

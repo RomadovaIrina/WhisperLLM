@@ -174,7 +174,7 @@ def run_llm_command(args: argparse.Namespace, settings: Settings) -> int:
             )
             text = format_points(points) or "Не удалось составить конспект."
         else:
-            tasks = extract_tasks(llm, segments, window_seconds=s.window_seconds)
+            tasks = extract_tasks(llm, segments, window_seconds=s.window_seconds, embedder=embedder)
             text = format_points(tasks) or "Задач и поручений в записи не найдено."
     except LLMError:
         return 1  # подробности уже записаны в лог клиентом LLM

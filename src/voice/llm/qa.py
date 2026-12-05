@@ -1,11 +1,12 @@
 """Ответы на вопросы по транскрипту, конспект и список задач.
 
 Главный принцип: модель пишет только текст, а тайм-коды расставляет код.
-- вопрос про время ("что было на 12:30?") — ссылка на окно, где этот момент;
-- вопрос по смыслу — ссылка на окно, ближе всего по смыслу к ответу модели (эмбеддинги e5);
-- пункт конспекта — так же, на ближайшее по смыслу окно;
-- задача — задачи ищутся в каждом окне отдельно, ссылка — на это окно.
-Каждая ссылка — это окно записи (начало и конец), его и проигрывает интерфейс.
+- вопрос про время ("что было на 12:30?") — ссылка на окно (~45 с), где этот момент;
+- вопрос по смыслу — ссылка на фразу (сегмент whisper) из прочитанных моделью окон,
+  ближе всего по смыслу к ответу модели (эмбеддинги e5);
+- пункт конспекта — так же, на ближайшую по смыслу фразу записи;
+- задача — на фразу, где прозвучало поручение (см. extract_tasks).
+Ссылка — кусок записи (начало и конец), его и проигрывает интерфейс.
 """
 
 import logging
@@ -17,7 +18,7 @@ from typing import Protocol
 from voice.llm import prompts
 from voice.llm.embeddings import Embedder
 from voice.llm.retrieval import TIME_RE, best_match, select_context, stems
-from voice.llm.windows import Window, chunk_windows, format_windows, group_windows
+from voice.llm.windows import Window, chunk_windows, format_windows, group_windows, segments_in
 from voice.transcript.export import clock
 from voice.transcript.models import Segment
 
@@ -187,7 +188,7 @@ def ask(
     text = clean(llm.chat(prompts.QA_SYSTEM, user))
     if is_no_answer(text):
         return no_answer(question, context.windows)
-    source = best_match(text, context.windows, embedder)
+    source = best_match(text, segments_in(context.windows, segments), embedder)
     return Answer(text=text, sources=context.windows, citations=[source] if source else [])
 
 
@@ -231,7 +232,8 @@ def summarize(
     points = [b for part in parts for b in bullets(part)]
     if len(parts) > 1:
         points = merge_points(llm, points, max_chars)
-    return [Point(b, best_match(b, windows, embedder)) for b in points]
+    phrases = segments_in(windows, segments)
+    return [Point(b, best_match(b, phrases, embedder)) for b in points]
 
 
 def pack_points(points: list[str], max_chars: int) -> list[str]:
@@ -283,16 +285,38 @@ def parse_task(text: str) -> str | None:
     return task
 
 
+def parse_tasks(text: str) -> list[str]:
+    """Все поручения из ответа модели: по строке «ЗАДАЧА: ...» на каждое."""
+    return [task for line in text.splitlines() if (task := parse_task(line))]
+
+
 def extract_tasks(
-    llm: ChatModel, segments: list[Segment], window_seconds: float = 45.0
+    llm: ChatModel,
+    segments: list[Segment],
+    window_seconds: float = 45.0,
+    embedder: Embedder | None = None,
 ) -> list[Point]:
-    """Задачи и поручения: модель смотрит на каждое окно отдельно (час записи — ~80 запросов)."""
+    """Задачи и поручения, каждая — с фразой записи, где она прозвучала.
+
+    1. Модель читает окно (~45 с) и перечисляет кандидатов, по строке на поручение.
+    2. Код находит фразу окна (сегмент whisper), на которой основан кандидат, и модель
+       проверяет только эту фразу. На смешанном окне (новости, цифры и пара поручений)
+       настоящая Qwen-3B называла задачами и новости; на одной фразе так не ошибалась.
+    Час записи — ~80 окон плюс по запросу на каждого кандидата.
+    """
     started = time.perf_counter()
-    tasks = []
+    tasks: list[Point] = []
     for w in group_windows(segments, window_seconds):
-        task = parse_task(llm.chat(prompts.TASK_SYSTEM, prompts.TASK_USER.format(text=w.text)))
-        if task:
-            tasks.append(Point(task, w))
+        reply = llm.chat(prompts.TASK_SYSTEM, prompts.TASK_USER.format(text=w.text))
+        for candidate in parse_tasks(reply):
+            source = best_match(candidate, segments_in([w], segments), embedder)
+            if source is None or any(t.source == source for t in tasks):
+                continue  # не на что опереться или эта фраза уже дала задачу
+            check = llm.chat(
+                prompts.TASK_CHECK_SYSTEM, prompts.TASK_CHECK_USER.format(text=source.text)
+            )
+            if parse_task(check):
+                tasks.append(Point(candidate, source))
     logger.info(
         "tasks extracted",
         extra={"tasks": len(tasks), "seconds": round(time.perf_counter() - started, 1)},

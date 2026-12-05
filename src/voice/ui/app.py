@@ -224,7 +224,10 @@ class Assistant:
         assert transcript_id is not None
         try:
             points = extract_tasks(
-                self.llm(), segments, window_seconds=self.settings.window_seconds
+                self.llm(),
+                segments,
+                window_seconds=self.settings.window_seconds,
+                embedder=self.embedder(),
             )
         except LLMError as e:
             raise gr.Error(str(e)) from e
