@@ -74,7 +74,7 @@ def build_parser() -> argparse.ArgumentParser:
     par.add_argument("--repeats", type=int, default=3, help="повторов каждого режима (медиана)")
     par.add_argument("--out", type=Path, default=Path("benchmarks"))
     lm = bench.add_parser("llm", help="LLM на планёрке: вопросы, пересказ, задачи, конспект")
-    lm.add_argument("--models", nargs="+", default=["qwen2.5:1.5b", "qwen2.5:3b"])
+    lm.add_argument("--models", nargs="+", default=["qwen2.5:1.5b", "qwen2.5:3b", "qwen2.5:7b"])
     lm.add_argument("--base-url", default=None, help="по умолчанию — VOICE_LLM_BASE_URL")
     lm.add_argument("--out", type=Path, default=Path("benchmarks"))
     return parser

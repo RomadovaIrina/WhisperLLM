@@ -3,6 +3,7 @@
 import logging
 import re
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Protocol
 
@@ -264,11 +265,15 @@ def extract_tasks(
     segments: list[Segment],
     window_seconds: float = 45.0,
     embedder: Embedder | None = None,
+    on_progress: Callable[[int, int], None] | None = None,
 ) -> list[Point]:
     """Модель ищет поручения в окнах и проверяет каждое по фразе, где оно прозвучало."""
     started = time.perf_counter()
     tasks: list[Point] = []
-    for w in group_windows(segments, window_seconds):
+    windows = group_windows(segments, window_seconds)
+    if windows and on_progress:
+        on_progress(0, len(windows))
+    for done, w in enumerate(windows, start=1):
         reply = llm.chat(prompts.TASK_SYSTEM, prompts.TASK_USER.format(text=w.text))
         for candidate in parse_tasks(reply):
             source = best_match(candidate, segments_in([w], segments), embedder)
@@ -279,6 +284,8 @@ def extract_tasks(
             )
             if parse_task(check):
                 tasks.append(Point(candidate, source))
+        if on_progress:
+            on_progress(done, len(windows))
     logger.info(
         "tasks extracted",
         extra={"tasks": len(tasks), "seconds": round(time.perf_counter() - started, 1)},

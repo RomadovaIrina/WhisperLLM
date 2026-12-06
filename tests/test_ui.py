@@ -1,4 +1,5 @@
 from pathlib import Path
+from unittest.mock import Mock, call
 
 import gradio as gr
 import httpx
@@ -10,7 +11,7 @@ from voice.config import Settings
 from voice.pipeline import audio_path
 from voice.transcript import db
 from voice.transcript.models import Segment
-from voice.ui.app import Assistant, build_ui, fragment_label, fragment_ref
+from voice.ui.app import Assistant, RecordSelection, build_ui, fragment_label, fragment_ref
 
 from .conftest import LLM_URL, FakeLLM, fake_transcriber, write_wav
 
@@ -43,6 +44,19 @@ def test_fragment_label_and_ref() -> None:
     assert fragment_label(5, 50, "Завтра дождь") == "[00:05–00:50] Завтра дождь"
     assert fragment_label(0, 1, "а" * 200).endswith("…")
     assert fragment_ref(3, 5, 50.25) == "3:5.000:50.250"
+
+
+def test_record_switch_discards_late_results() -> None:
+    selected = RecordSelection(12)
+    original = selected.revision
+    selected.select(10)
+    assert selected.show(12, original, "Мария", ["12:7:11"]) == (gr.skip(), gr.skip())
+    assert selected.show(10, selected.revision, "Ничего не найдено.", []) == (
+        "Ничего не найдено.",
+        [],
+    )
+    selected.select(12)
+    assert selected.show(12, original, "Мария") == (gr.skip(),)
 
 
 def test_transcribe_saves_record_and_audio(settings: Settings, tmp_path: Path) -> None:
@@ -100,6 +114,13 @@ def test_ask_needs_record_and_question(settings: Settings, saved: int) -> None:
         ui.ask(None, "Что было?", [])
 
 
+def test_time_answer_shows_range_once(settings: Settings, saved: int) -> None:
+    ui = assistant(settings, "Ольга подготовит отчет к пятнице.")
+    history, refs = ui.ask(saved, "Что было на 01:00?", [])
+    assert history[-1]["content"].count("00:50–01:40") == 1
+    assert refs[0][1] == f"{saved}:50.000:100.000"
+
+
 def test_summary_and_tasks(settings: Settings, saved: int) -> None:
     ui = assistant(settings, "- Обещают дождь и ветер\n- Ольга готовит отчёт")
     md, refs = ui.summary(saved)
@@ -107,7 +128,9 @@ def test_summary_and_tasks(settings: Settings, saved: int) -> None:
     assert len(refs) == 2
 
     ui = assistant(settings, "НЕТ", "НЕТ", "ЗАДАЧА: Ольга — отчёт — к пятнице")
-    md, refs = ui.tasks(saved)
+    progress = Mock()
+    md, refs = ui.tasks(saved, progress)
+    assert progress.call_args_list == [call(i, 3) for i in range(4)]
     assert md == "- **[00:50]** Ольга — отчёт — к пятнице"
     assert refs[0][1] == f"{saved}:50.000:100.000"
 
@@ -119,9 +142,9 @@ def test_summary_and_tasks(settings: Settings, saved: int) -> None:
 def test_llm_down_is_shown_as_error(settings: Settings, saved: int) -> None:
     respx.post(f"{LLM_URL}/chat/completions").mock(side_effect=httpx.ConnectError("refused"))
     ui = Assistant(settings.model_copy(update={"llm_base_url": LLM_URL}))
-    for call in (lambda: ui.ask(saved, "Погода?", []), lambda: ui.summary(saved)):
+    for action in (lambda: ui.ask(saved, "Погода?", []), lambda: ui.summary(saved)):
         with pytest.raises(gr.Error, match="LLM-сервер недоступен"):
-            call()
+            action()
     with pytest.raises(gr.Error, match="LLM-сервер недоступен"):
         ui.tasks(saved)
 
@@ -133,6 +156,9 @@ def test_search(settings: Settings, saved: int) -> None:
     assert refs[0][1] == f"{saved}:5.000:50.000"
     assert ui.search("снег", None, everywhere=True) == ("Ничего не найдено.", [])
     assert ui.search("  ", None, everywhere=True)[1] == []
+    md, refs = ui.search("дождь", None, everywhere=False)
+    assert "Выберите запись" in md
+    assert refs == []
 
 
 def test_play_cuts_fragment_with_margin(settings: Settings, saved: int) -> None:

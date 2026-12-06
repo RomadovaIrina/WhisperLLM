@@ -1,6 +1,7 @@
 import logging
 import tempfile
 from collections.abc import Callable
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -35,6 +36,27 @@ LANGUAGES = [("определить автоматически", ""), ("русс
 
 PROGRESS = gr.Progress()
 NO_RECORD = 'Выберите запись в списке "Запись" или распознайте новую.'
+
+
+@dataclass
+class RecordSelection:
+    # Экземпляр хранится в gr.State отдельно для каждой вкладки.
+    record_id: int | None = None
+    revision: int = 0
+
+    def select(self, record_id: int | None) -> None:
+        if self.record_id != record_id:
+            self.record_id = record_id
+            self.revision += 1
+
+    def show(self, record_id: int | None, revision: int, *values: Any) -> tuple[Any, ...]:
+        if self.record_id == record_id and self.revision == revision:
+            return values
+        return tuple(gr.skip() for _ in values)
+
+
+class RecordChanged(Exception):
+    pass
 
 
 def fragment_ref(transcript_id: int, start: float, end: float) -> str:
@@ -176,10 +198,10 @@ class Assistant:
         except LLMError as e:
             raise gr.Error(str(e)) from e
         reply = answer.text
-        if answer.citations:
-            reply += "\n\n" + "\n".join(
-                f"{clock(c.start)}–{clock(c.end)}" for c in answer.citations
-            )
+        ranges = [f"{clock(c.start)}–{clock(c.end)}" for c in answer.citations]
+        extra_ranges = [r for r in ranges if not reply.startswith(f"{r}:")]
+        if extra_ranges:
+            reply += "\n\n" + "\n".join(extra_ranges)
         history = [
             *history,
             {"role": "user", "content": question},
@@ -204,7 +226,9 @@ class Assistant:
             raise gr.Error(str(e)) from e
         return points_view(transcript_id, points, "Не удалось составить конспект.")
 
-    def tasks(self, transcript_id: int | None) -> tuple[str, list[Choice]]:
+    def tasks(
+        self, transcript_id: int | None, on_progress: Callable[[int, int], None] | None = None
+    ) -> tuple[str, list[Choice]]:
         segments = self.segments(transcript_id)
         assert transcript_id is not None
         try:
@@ -213,6 +237,7 @@ class Assistant:
                 segments,
                 window_seconds=self.settings.window_seconds,
                 embedder=self.embedder(),
+                on_progress=on_progress,
             )
         except LLMError as e:
             raise gr.Error(str(e)) from e
@@ -223,6 +248,8 @@ class Assistant:
     ) -> tuple[str, list[Choice]]:
         if not query.strip():
             return "Введите слова для поиска.", []
+        if not everywhere and transcript_id is None:
+            return NO_RECORD, []
         conn = db.connect(self.settings.db_path)
         try:
             hits = db.search(conn, query, None if everywhere else transcript_id, limit=20)
@@ -341,49 +368,103 @@ def build_ui(
         refresh.click(lambda: gr.Dropdown(choices=assistant.records()), outputs=record)
         demo.load(lambda: gr.Dropdown(choices=assistant.records()), outputs=record)
 
-        # другая запись — свой транскрипт и пустой чат
-        record.change(
-            lambda tid: (assistant.transcript_text(tid), [], radio([]), "", radio([])),
-            inputs=record,
-            outputs=[text, chat, citations, points, point_refs],
-        )
-        download.click(assistant.export_file, [record, fmt], file)
+        selection = gr.State(RecordSelection())
 
-        pending = gr.State("")
+        def on_export(tid: int | None, fmt: str, selected: RecordSelection) -> Any:
+            revision = selected.revision
+            path = assistant.export_file(tid, fmt)
+            return selected.show(tid, revision, path)[0]
 
-        def show_question(q: str, history: list[Message]) -> tuple[Any, ...]:
+        export_event = download.click(on_export, [record, fmt, selection], file)
+        fmt.input(lambda: None, outputs=file, cancels=[export_event], queue=False)
+
+        pending = gr.State((None, ""))
+
+        def show_question(tid: int | None, q: str, history: list[Message]) -> tuple[Any, ...]:
             q = q.strip()
             if not q:
-                return history, "", ""
-            return [*history, {"role": "user", "content": q}], "", q
+                return history, "", (tid, "")
+            return [*history, {"role": "user", "content": q}], "", (tid, q)
 
-        def answer(tid: int | None, q: str, history: list[Message]) -> tuple[Any, ...]:
+        def answer(
+            request: tuple[int | None, str], history: list[Message], selected: RecordSelection
+        ) -> tuple[Any, ...]:
+            tid, q = request
             if not q:
-                return history, radio([])
+                return gr.skip(), gr.skip()
+            revision = selected.revision
             new_history, refs = assistant.ask(tid, q, history[:-1])
-            return new_history, radio(refs)
+            return selected.show(tid, revision, new_history, radio(refs))
 
-        for trigger in (send.click, question.submit):
-            trigger(show_question, [question, chat], [chat, question, pending]).then(
-                answer, [record, pending, chat], [chat, citations]
+        show = gr.on(
+            [send.click, question.submit],
+            show_question,
+            [record, question, chat],
+            [chat, question, pending],
+        )
+        show.then(answer, [pending, chat, selection], [chat, citations])
+
+        def on_summary(tid: int | None, selected: RecordSelection) -> tuple[Any, ...]:
+            revision = selected.revision
+            md, refs = assistant.summary(tid)
+            return selected.show(tid, revision, md, radio(refs))
+
+        def on_tasks(
+            tid: int | None, selected: RecordSelection, progress: gr.Progress = PROGRESS
+        ) -> tuple[Any, ...]:
+            revision = selected.revision
+
+            def report(done: int, total: int) -> None:
+                if done and (selected.record_id != tid or selected.revision != revision):
+                    raise RecordChanged
+                progress((done, total), desc=f"Обработано окон: {done} из {total}")
+
+            try:
+                md, refs = assistant.tasks(tid, report)
+            except RecordChanged:
+                return gr.skip(), gr.skip()
+            return selected.show(tid, revision, md, radio(refs))
+
+        summary_btn.click(
+            on_summary, [record, selection], [points, point_refs], trigger_mode="always_last"
+        )
+        tasks_btn.click(
+            on_tasks, [record, selection], [points, point_refs], trigger_mode="always_last"
+        )
+
+        def on_search(
+            q: str, tid: int | None, every: bool, selected: RecordSelection
+        ) -> tuple[Any, ...]:
+            revision = selected.revision
+            md, refs = assistant.search(q, tid, every)
+            return selected.show(tid, revision, md, radio(refs))
+
+        gr.on(
+            [find.click, query.submit],
+            on_search,
+            [query, record, everywhere, selection],
+            [hits, hit_refs],
+        )
+
+        def on_record(tid: int | None, selected: RecordSelection) -> tuple[Any, ...]:
+            selected.select(tid)
+            return (
+                assistant.transcript_text(tid),
+                [],
+                (tid, ""),
+                radio([]),
+                "",
+                radio([]),
+                None,
+                "",
+                radio([]),
             )
 
-        def on_summary(tid: int | None) -> tuple[str, Any]:
-            md, refs = assistant.summary(tid)
-            return md, radio(refs)
-
-        def on_tasks(tid: int | None) -> tuple[str, Any]:
-            md, refs = assistant.tasks(tid)
-            return md, radio(refs)
-
-        summary_btn.click(on_summary, record, [points, point_refs])
-        tasks_btn.click(on_tasks, record, [points, point_refs])
-
-        def on_search(q: str, tid: int | None, every: bool) -> tuple[str, Any]:
-            md, refs = assistant.search(q, tid, every)
-            return md, radio(refs)
-
-        find.click(on_search, [query, record, everywhere], [hits, hit_refs])
-        query.submit(on_search, [query, record, everywhere], [hits, hit_refs])
+        record.change(
+            on_record,
+            inputs=[record, selection],
+            outputs=[text, chat, pending, citations, points, point_refs, file, hits, hit_refs],
+            queue=False,
+        )
 
     return demo
