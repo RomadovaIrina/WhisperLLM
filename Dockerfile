@@ -13,13 +13,15 @@ ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy
 
 # Сначала только зависимости — этот слой кэшируется, пока не меняется uv.lock.
 # Скачанные пакеты uv лежат во внешнем кэше сборки, а не в образе (иначе образ +700 МБ).
-COPY pyproject.toml uv.lock README.md ./
+# EXTRAS="--extra diarize" — с диаризацией (torch для CPU и pyannote; образ больше).
+ARG EXTRAS=""
+COPY pyproject.toml uv.lock ./
 RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --locked --no-dev --no-install-project
+    uv sync --locked --no-dev --no-install-project $EXTRAS
 
 COPY src ./src
 RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --locked --no-dev
+    uv sync --locked --no-dev $EXTRAS
 
 # Приложение работает не от root. /data — база и WAV записей, /models — кэш Hugging Face
 # (whisper и multilingual-e5 скачиваются при первом использовании). Оба каталога — тома

@@ -1,4 +1,4 @@
 # {{ title }}
 {% for s in segments %}
-**[{{ s.start|clock }}]** {{ s.text }}
+**[{{ s.start|clock }}]** {% if s.speaker %}{{ s.speaker }}: {% endif %}{{ s.text }}
 {% endfor %}

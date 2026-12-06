@@ -1,5 +1,3 @@
-"""Веб-интерфейс: логика Assistant с подменёнными whisper и LLM, плюс сборка Blocks."""
-
 from pathlib import Path
 
 import gradio as gr
@@ -78,7 +76,7 @@ def test_transcript_text_and_export(settings: Settings, saved: int) -> None:
     text = ui.transcript_text(saved)
     assert text.startswith("**[00:00]** Привет")
     assert "**[00:50]** Ольга" in text
-    assert "выберите запись" in ui.transcript_text(None)
+    assert "Выберите запись" in ui.transcript_text(None)
     srt = Path(ui.export_file(saved, "srt"))
     assert srt.name == f"transcript_{saved}.srt"
     assert "00:00:05,000 --> 00:00:50,000" in srt.read_text(encoding="utf-8")
@@ -89,7 +87,7 @@ def test_ask_adds_messages_and_citations(settings: Settings, saved: int) -> None
     history, refs = ui.ask(saved, "  Какая будет погода? ", [])
     assert history[0] == {"role": "user", "content": "Какая будет погода?"}
     assert history[1]["content"].startswith("Обещают дождь")
-    assert "🔊 00:05–00:50" in history[1]["content"]
+    assert history[1]["content"].endswith("00:05–00:50")
     assert refs == [
         ("[00:05–00:50] Завтра обещают дождь и сильный ветер.", f"{saved}:5.000:50.000")
     ]
@@ -98,7 +96,7 @@ def test_ask_adds_messages_and_citations(settings: Settings, saved: int) -> None
 def test_ask_needs_record_and_question(settings: Settings, saved: int) -> None:
     ui = assistant(settings)
     assert ui.ask(saved, "   ", []) == ([], [])
-    with pytest.raises(gr.Error, match="выберите запись"):
+    with pytest.raises(gr.Error, match="Выберите запись"):
         ui.ask(None, "Что было?", [])
 
 

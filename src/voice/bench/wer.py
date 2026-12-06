@@ -1,28 +1,28 @@
-"""WER и скорость моделей whisper на выборке FLEURS: таблица «точность против скорости».
-
-WER (word error rate) = (замены + удаления + вставки) / число слов в эталоне.
-Считаем по всей выборке сразу (corpus WER через jiwer), а не как среднее по фразам.
-RTF (real-time factor) = время распознавания / длительность аудио: 0.1 — в 10 раз быстрее речи.
-
-Нормализация текста (одинаковая для эталона и распознанного):
-нижний регистр, «ё» -> «е», всё, кроме букв, цифр и апострофа, заменяется пробелом,
-лишние пробелы убираются. Числа не переводятся в слова: «2015» и «две тысячи пятнадцатый»
-засчитываются как ошибка — это немного завышает WER на фразах с числами.
-"""
-
 import json
 import logging
 import platform
 import re
-import sys
 import time
+from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
 from voice.audio.transcribe import load_model, transcribe
-from voice.bench import fleurs
+from voice.bench import commonvoice, fleurs
+from voice.bench.fleurs import Utterance
 
 logger = logging.getLogger(__name__)
+
+Loader = Callable[[str, int, int], list[Utterance]]
+DATASETS: dict[str, tuple[str, Loader, str, str]] = {
+    "fleurs": ("FLEURS", fleurs.load, f"{fleurs.FLEURS_REPO}@{fleurs.FLEURS_REVISION}", "wer"),
+    "commonvoice": (
+        "Common Voice 17.0",
+        commonvoice.load,
+        f"{commonvoice.CV_REPO}@{commonvoice.CV_REVISION}",
+        "wer_commonvoice",
+    ),
+}
 
 
 def normalize(text: str) -> str:
@@ -55,19 +55,6 @@ class Result:
 
 
 def cpu_name() -> str:
-    """Название процессора: «Intel(R) Core(TM) Ultra 7 155H», а не «Intel64 Family 6 ...»."""
-    if sys.platform == "win32":
-        import winreg
-
-        key = winreg.OpenKey(
-            winreg.HKEY_LOCAL_MACHINE, r"HARDWARE\DESCRIPTION\System\CentralProcessor\0"
-        )
-        return str(winreg.QueryValueEx(key, "ProcessorNameString")[0]).strip()
-    cpuinfo = Path("/proc/cpuinfo")
-    if cpuinfo.exists():
-        for line in cpuinfo.read_text().splitlines():
-            if line.startswith("model name"):
-                return line.split(":", 1)[1].strip()
     return platform.processor()
 
 
@@ -85,16 +72,23 @@ def hardware() -> dict[str, object]:
 
 
 def run(
-    models: list[str], langs: list[str], n: int, seed: int, cpu_threads: int, out_dir: Path
+    models: list[str],
+    langs: list[str],
+    n: int,
+    seed: int,
+    cpu_threads: int,
+    out_dir: Path,
+    dataset: str = "fleurs",
 ) -> list[Result]:
-    samples = {lang: fleurs.load(lang, n, seed) for lang in langs}
+    title, load, version, out_name = DATASETS[dataset]
+    samples = {lang: load(lang, n, seed) for lang in langs}
     results: list[Result] = []
     details: list[dict[str, object]] = []
     for name in models:
         started = time.perf_counter()
         model = load_model(name, cpu_threads)
         load_seconds = time.perf_counter() - started
-        # прогрев: первый вызов дольше (инициализация), в замер его не включаем
+        # прогрев в замер не включаем
         first = samples[langs[0]][0]
         assert first.path is not None
         transcribe(model, first.path, language=langs[0])
@@ -131,7 +125,8 @@ def run(
             results.append(result)
 
     meta = {
-        "dataset": f"{fleurs.FLEURS_REPO}@{fleurs.FLEURS_REVISION}",
+        "title": title,
+        "dataset": version,
         "split": "test",
         "seed": seed,
         "utterances_per_language": n,
@@ -148,7 +143,7 @@ def run(
         "hardware": hardware(),
     }
     out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / "wer.json").write_text(
+    (out_dir / f"{out_name}.json").write_text(
         json.dumps(
             {
                 "meta": meta,
@@ -160,7 +155,7 @@ def run(
         ),
         encoding="utf-8",
     )
-    (out_dir / "wer.md").write_text(table(results, meta), encoding="utf-8")
+    (out_dir / f"{out_name}.md").write_text(table(results, meta), encoding="utf-8")
     return results
 
 
@@ -168,11 +163,11 @@ def table(results: list[Result], meta: dict[str, object]) -> str:
     hw = meta["hardware"]
     assert isinstance(hw, dict)
     lines = [
-        "# WER и скорость whisper на FLEURS",
+        f"# WER и скорость whisper на {meta.get('title', 'FLEURS')}",
         "",
         f"Данные: `{meta['dataset']}`, split `{meta['split']}`, "
         f"{meta['utterances_per_language']} фраз на язык, seed {meta['seed']} "
-        "(id фраз — в `wer.json`).",
+        "(id фраз — в json рядом).",
         f"Железо: {hw['cpu']}, {hw['physical_cores']} ядер / {hw['logical_cores']} потоков, "
         f"{hw['ram_gb']} ГБ RAM; {hw['os']}.",
         f"Whisper: faster-whisper, CPU, int8, {meta['whisper']['cpu_threads']} потоков, "  # type: ignore[index]

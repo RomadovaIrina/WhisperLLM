@@ -1,11 +1,3 @@
-"""Веб-интерфейс на Gradio: загрузка или запись с микрофона, транскрипт, чат по записи,
-конспект, задачи, поиск — и прослушивание фрагмента, на который ссылается ответ.
-
-Логика — в классе Assistant (обычные методы, их проверяют тесты), build_ui только
-раскладывает компоненты и связывает их с методами. Интерфейс работает в том же процессе,
-что и HTTP API (voice serve открывает его по адресу /ui), и использует ту же базу.
-"""
-
 import logging
 import tempfile
 from collections.abc import Callable
@@ -35,18 +27,17 @@ from voice.transcript.models import Segment
 
 logger = logging.getLogger(__name__)
 
-Choice = tuple[str, str]  # (подпись, значение) для Radio
-Message = dict[str, str]  # сообщение чата: {"role": "user" | "assistant", "content": ...}
+Choice = tuple[str, str]
+Message = dict[str, str]
 
 MODELS = ["tiny", "base", "small"]
 LANGUAGES = [("определить автоматически", ""), ("русский", "ru"), ("английский", "en")]
-# Gradio узнаёт параметр-индикатор прогресса по значению по умолчанию
+
 PROGRESS = gr.Progress()
-NO_RECORD = "Сначала выберите запись в списке «Запись» или распознайте новую."
+NO_RECORD = 'Выберите запись в списке "Запись" или распознайте новую.'
 
 
 def fragment_ref(transcript_id: int, start: float, end: float) -> str:
-    """Значение пункта в списке фрагментов: какой кусок какой записи проиграть."""
     return f"{transcript_id}:{start:.3f}:{end:.3f}"
 
 
@@ -56,12 +47,10 @@ def fragment_label(start: float, end: float, text: str, limit: int = 90) -> str:
 
 
 def choice(transcript_id: int, start: float, end: float, text: str) -> Choice:
-    """Пункт списка фрагментов: подпись «[мм:сс–мм:сс] текст» и что проиграть."""
     return fragment_label(start, end, text), fragment_ref(transcript_id, start, end)
 
 
 def points_view(transcript_id: int, points: list[Point], empty: str) -> tuple[str, list[Choice]]:
-    """Пункты конспекта или задачи: текст списком и фрагменты, откуда взят каждый пункт."""
     if not points:
         return empty, []
     text = "\n".join(
@@ -72,8 +61,6 @@ def points_view(transcript_id: int, points: list[Point], empty: str) -> tuple[st
 
 
 class Assistant:
-    """Всё, что умеет интерфейс, без самого интерфейса."""
-
     def __init__(
         self,
         settings: Settings,
@@ -85,10 +72,7 @@ class Assistant:
         self._llm = llm
         self.transcriber = transcriber
         self._embedder = embedder
-        # сюда пишутся файлы для кнопки «Скачать» (для одной записи — каждый раз тот же файл)
         self.export_dir = Path(tempfile.gettempdir()) / "voice-export"
-
-    # --- записи ---
 
     def records(self) -> list[tuple[str, int]]:
         conn = db.connect(self.settings.db_path)
@@ -117,7 +101,7 @@ class Assistant:
         workers: int,
         progress: Callable[..., Any] = lambda *a, **k: None,
     ) -> tuple[str, int]:
-        """Распознать файл или запись с микрофона. Возвращает (сообщение, id транскрипта)."""
+
         if not audio:
             raise gr.Error("Загрузите файл или запишите голос с микрофона.")
         file = Path(audio)
@@ -130,9 +114,10 @@ class Assistant:
                 model=model,
                 language=language or None,
                 workers=int(workers),
-                on_progress=lambda done, total: progress((done, total), desc="Распознано кусков"),
+                on_progress=lambda done, total: progress((done, total), desc="Распознано частей"),
                 keep_wav=wav,
             )
+
         except AudioConversionError as e:
             raise gr.Error(f"Не получилось прочитать файл как аудио: {e}") from e
         transcript_id = save_transcript(self.settings, file.name, segments, wav)
@@ -150,8 +135,11 @@ class Assistant:
             return NO_RECORD
         segments = self.segments(transcript_id)
         if not segments:
-            return "В записи не распознано речи."
-        return "\n\n".join(f"**[{clock(s.start)}]** {s.text}" for s in segments)
+            return "В записи не распознано речи"
+        return "\n\n".join(
+            f"**[{clock(s.start)}]** " + (f"{s.speaker}: " if s.speaker else "") + s.text
+            for s in segments
+        )
 
     def export_file(self, transcript_id: int | None, fmt: str) -> str:
         segments = self.segments(transcript_id)
@@ -159,8 +147,6 @@ class Assistant:
         out = self.export_dir / f"transcript_{transcript_id}.{fmt}"
         out.write_text(export(segments, fmt, title=f"Запись #{transcript_id}"), encoding="utf-8")
         return str(out)
-
-    # --- LLM ---
 
     def llm(self) -> ChatModel:
         return self._llm or llm_from_settings(self.settings)
@@ -171,7 +157,6 @@ class Assistant:
     def ask(
         self, transcript_id: int | None, question: str, history: list[Message]
     ) -> tuple[list[Message], list[Choice]]:
-        """Ответ в чат; под ответом — фрагменты записи, их можно прослушать."""
         question = question.strip()
         if not question:
             return history, []
@@ -193,7 +178,7 @@ class Assistant:
         reply = answer.text
         if answer.citations:
             reply += "\n\n" + "\n".join(
-                f"🔊 {clock(c.start)}–{clock(c.end)}" for c in answer.citations
+                f"{clock(c.start)}–{clock(c.end)}" for c in answer.citations
             )
         history = [
             *history,
@@ -233,8 +218,6 @@ class Assistant:
             raise gr.Error(str(e)) from e
         return points_view(transcript_id, points, "Задач и поручений не найдено.")
 
-    # --- поиск и прослушивание ---
-
     def search(
         self, query: str, transcript_id: int | None, everywhere: bool
     ) -> tuple[str, list[Choice]]:
@@ -255,24 +238,20 @@ class Assistant:
         return text, choices
 
     def play(self, ref: str | None) -> tuple[int, np.ndarray] | None:
-        """Вырезать фрагмент из сохранённого WAV записи (с секундой запаса по краям)."""
+
         if not ref:
             return None
         tid, start, end = ref.split(":")
         wav = audio_path(self.settings, int(tid))
         if not wav.exists():
-            raise gr.Error(f"Аудио записи #{tid} не сохранено — прослушать нельзя.")
+            raise gr.Error(f"Аудио записи #{tid} не сохранено - прослушать нельзя.")
+        # добавлена секунда для правильной обрезки
         return SAMPLE_RATE, read_fragment(wav, float(start) - 1.0, float(end) + 1.0)
 
 
-# --- раскладка интерфейса ---
-
-
 def fragment_player(assistant: Assistant, label: str) -> gr.Radio:
-    """Список фрагментов и плеер под ним: выбор пункта сразу проигрывает кусок записи."""
     radio = gr.Radio(choices=[], label=label, info="выберите, чтобы прослушать")
     player = gr.Audio(label="Фрагмент записи", type="numpy", interactive=False, autoplay=True)
-    # change, а не input: новый ответ сбрасывает выбор в None — и плеер очищается
     radio.change(assistant.play, inputs=radio, outputs=player)
     return radio
 
@@ -293,7 +272,7 @@ def build_ui(
         gr.Markdown(
             "## Голосовой ассистент: Whisper + LLM\n"
             "Распознайте запись, затем задавайте вопросы, делайте конспект и ищите по тексту. "
-            "Ответы ссылаются на фрагменты записи — их можно прослушать."
+            "Ответы можно прослушать"
         )
         with gr.Row():
             record = gr.Dropdown(label="Запись", choices=assistant.records(), value=None, scale=5)
@@ -314,7 +293,7 @@ def build_ui(
                     value=settings.transcribe_workers,
                     step=1,
                     label="Процессов",
-                    info="больше 1 — длинная запись режется по паузам",
+                    info="Длинная запись режется по паузам",
                 )
             go = gr.Button("Распознать", variant="primary")
             status = gr.Markdown()
@@ -330,7 +309,7 @@ def build_ui(
             chat = gr.Chatbot(label="Диалог по записи", height=360)
             with gr.Row():
                 question = gr.Textbox(
-                    placeholder="Например: Что говорилось на 2:00? О чём договорились?",
+                    placeholder="Например: Что говорилось на 2:00?",
                     show_label=False,
                     scale=5,
                 )
@@ -352,8 +331,6 @@ def build_ui(
             hits = gr.Markdown()
             hit_refs = fragment_player(assistant, "Найденные места")
 
-        # --- связи ---
-
         def on_transcribe(
             a: str | None, m: str, lang: str, w: float, progress: gr.Progress = PROGRESS
         ) -> tuple[str, Any]:
@@ -372,7 +349,6 @@ def build_ui(
         )
         download.click(assistant.export_file, [record, fmt], file)
 
-        # вопрос появляется в чате сразу, ответ — когда его допишет LLM (десятки секунд на CPU)
         pending = gr.State("")
 
         def show_question(q: str, history: list[Message]) -> tuple[Any, ...]:

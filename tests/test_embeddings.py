@@ -59,7 +59,7 @@ def test_embed_caches_and_batches() -> None:
     assert session.batches == [2, 1]  # 3 разных текста пачками по 2
 
     embedder.embed(["bb", "a"])
-    assert session.batches == [2, 1]  # всё уже в кэше: модель не вызывалась
+    assert session.batches == [2, 1]  # все уже в кэше: модель не вызывалась
 
 
 @pytest.mark.slow

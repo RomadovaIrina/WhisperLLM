@@ -1,20 +1,9 @@
-"""Структурированные логи в формате JSON (по одной JSON-строке на запись).
-
-Использование в любом модуле:
-
-    import logging
-    logger = logging.getLogger(__name__)
-    logger.info("transcribed", extra={"segments": 42, "seconds": 3.5})
-
-Поля из extra попадают в JSON как отдельные ключи.
-"""
-
 import json
 import logging
 import sys
 from datetime import UTC, datetime
 
-# атрибуты, которые есть у любой LogRecord; всё остальное пришло через extra
+# атрибуты, которые есть у любой LogRecord; все остальное пришло через extra
 _STANDARD_ATTRS = set(logging.makeLogRecord({}).__dict__) | {"message", "asctime"}
 
 
@@ -35,7 +24,7 @@ class JsonFormatter(logging.Formatter):
 
 
 def setup_logging(level: str = "INFO") -> None:
-    """Настроить корневой логгер: JSON в stderr. Вызывается один раз при старте приложения."""
+    """Настройка корневой логгер: JSON в stderr"""
     handler = logging.StreamHandler(sys.stderr)
     handler.setFormatter(JsonFormatter())
     root = logging.getLogger()

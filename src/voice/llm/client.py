@@ -1,5 +1,3 @@
-"""Клиент LLM через OpenAI-совместимый API (Ollama, llama.cpp, vLLM, OpenRouter...)."""
-
 import logging
 import time
 
@@ -34,7 +32,6 @@ class LLM:
         )
 
     def chat(self, system: str, user: str) -> str:
-        """Один запрос к модели: системный промпт + сообщение пользователя -> текст ответа."""
         started = time.perf_counter()
         try:
             response = self.client.chat.completions.create(

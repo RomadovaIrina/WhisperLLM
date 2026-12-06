@@ -52,7 +52,7 @@ def test_get_embedder_is_shared() -> None:
     pipeline.get_embedder.cache_clear()
     assert pipeline.get_embedder("") is None
     first = pipeline.get_embedder("intfloat/multilingual-e5-small")
-    assert isinstance(first, E5Embedder)  # модель ещё не загружена: E5Embedder ленивый
+    assert isinstance(first, E5Embedder)  # модель еще не загружена: E5Embedder ленивый
     assert pipeline.get_embedder("intfloat/multilingual-e5-small") is first
 
 
@@ -69,7 +69,7 @@ def test_serve_command(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_empty_language_means_autodetect(
     monkeypatch: pytest.MonkeyPatch, audio_file: Path, fake_model: FakeWhisperModel
 ) -> None:
-    # VOICE_WHISPER_LANGUAGE= (пусто) — это "", а whisper ждёт None, чтобы определить язык сам
+    # VOICE_WHISPER_LANGUAGE= (пусто) — это "", а whisper ждет None, чтобы определить язык сам
     monkeypatch.setattr(pipeline, "to_wav", lambda src, dst: src)
     monkeypatch.setattr(pipeline, "load_model", lambda name: fake_model)
     pipeline.transcribe_file(audio_file, Settings(whisper_language=""))

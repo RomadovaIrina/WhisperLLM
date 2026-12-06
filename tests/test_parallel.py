@@ -18,7 +18,7 @@ from .conftest import FakeRawSegment, FakeWhisperModel
     ("speech", "expected"),
     [
         ([], []),
-        # всё влезает в 120 секунд — один кусок
+        # все влезает в 120 секунд — один кусок
         ([(1, 30), (31, 100)], [Chunk(1, 100)]),
         # третий участок вылез бы за 120 секунд — режем в паузе 100..105
         ([(0, 50), (51, 100), (105, 150)], [Chunk(0, 100), Chunk(105, 150)]),
@@ -40,7 +40,7 @@ def test_transcribe_chunk_shifts_timestamps(monkeypatch: pytest.MonkeyPatch) -> 
 
 
 class ChunkModel:
-    """Подмена модели в «процессе»: каждый кусок распознаётся как одна фраза с его длиной."""
+    """Подмена модели в «процессе»: каждый кусок распознается как одна фраза с его длиной."""
 
     def transcribe(self, audio: np.ndarray, **kwargs: object) -> tuple[object, None]:
         seconds = len(audio) / 16000

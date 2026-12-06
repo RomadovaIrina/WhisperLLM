@@ -1,0 +1,4496 @@
+{
+ "meta": {
+  "title": "Common Voice 17.0",
+  "dataset": "fsicoli/common_voice_17_0@8262c16bf297c87a9cd88c51997c4758ed7a8ba2",
+  "split": "test",
+  "seed": 0,
+  "utterances_per_language": 100,
+  "sample_ids": {
+   "ru": [
+    "common_voice_ru_18852113.mp3",
+    "common_voice_ru_18940138.mp3",
+    "common_voice_ru_19059808.mp3",
+    "common_voice_ru_19151461.mp3",
+    "common_voice_ru_19202510.mp3",
+    "common_voice_ru_19499713.mp3",
+    "common_voice_ru_19504484.mp3",
+    "common_voice_ru_19534125.mp3",
+    "common_voice_ru_19590342.mp3",
+    "common_voice_ru_19803113.mp3",
+    "common_voice_ru_19803254.mp3",
+    "common_voice_ru_19945744.mp3",
+    "common_voice_ru_19966388.mp3",
+    "common_voice_ru_20001461.mp3",
+    "common_voice_ru_20038143.mp3",
+    "common_voice_ru_20054525.mp3",
+    "common_voice_ru_20121924.mp3",
+    "common_voice_ru_20142436.mp3",
+    "common_voice_ru_20210850.mp3",
+    "common_voice_ru_20400280.mp3",
+    "common_voice_ru_20440047.mp3",
+    "common_voice_ru_20634182.mp3",
+    "common_voice_ru_20636296.mp3",
+    "common_voice_ru_20704548.mp3",
+    "common_voice_ru_20842767.mp3",
+    "common_voice_ru_20898008.mp3",
+    "common_voice_ru_22716878.mp3",
+    "common_voice_ru_22725894.mp3",
+    "common_voice_ru_22877809.mp3",
+    "common_voice_ru_22923095.mp3",
+    "common_voice_ru_23114798.mp3",
+    "common_voice_ru_23233911.mp3",
+    "common_voice_ru_23757792.mp3",
+    "common_voice_ru_23784812.mp3",
+    "common_voice_ru_24529765.mp3",
+    "common_voice_ru_24583911.mp3",
+    "common_voice_ru_24612895.mp3",
+    "common_voice_ru_24822220.mp3",
+    "common_voice_ru_24990849.mp3",
+    "common_voice_ru_24998489.mp3",
+    "common_voice_ru_25011415.mp3",
+    "common_voice_ru_25381674.mp3",
+    "common_voice_ru_25513971.mp3",
+    "common_voice_ru_25603349.mp3",
+    "common_voice_ru_25649970.mp3",
+    "common_voice_ru_25825166.mp3",
+    "common_voice_ru_25829556.mp3",
+    "common_voice_ru_25936596.mp3",
+    "common_voice_ru_26089668.mp3",
+    "common_voice_ru_26104035.mp3",
+    "common_voice_ru_26186799.mp3",
+    "common_voice_ru_26349978.mp3",
+    "common_voice_ru_26569213.mp3",
+    "common_voice_ru_26609175.mp3",
+    "common_voice_ru_26613365.mp3",
+    "common_voice_ru_26823344.mp3",
+    "common_voice_ru_26839801.mp3",
+    "common_voice_ru_26965953.mp3",
+    "common_voice_ru_26966923.mp3",
+    "common_voice_ru_27015554.mp3",
+    "common_voice_ru_27151182.mp3",
+    "common_voice_ru_27274365.mp3",
+    "common_voice_ru_27567046.mp3",
+    "common_voice_ru_27858365.mp3",
+    "common_voice_ru_28305910.mp3",
+    "common_voice_ru_28432765.mp3",
+    "common_voice_ru_28542782.mp3",
+    "common_voice_ru_29804908.mp3",
+    "common_voice_ru_30274533.mp3",
+    "common_voice_ru_30274534.mp3",
+    "common_voice_ru_30278716.mp3",
+    "common_voice_ru_30520231.mp3",
+    "common_voice_ru_30560465.mp3",
+    "common_voice_ru_30641427.mp3",
+    "common_voice_ru_31251939.mp3",
+    "common_voice_ru_31361678.mp3",
+    "common_voice_ru_31506076.mp3",
+    "common_voice_ru_32128736.mp3",
+    "common_voice_ru_32193863.mp3",
+    "common_voice_ru_32428547.mp3",
+    "common_voice_ru_33076932.mp3",
+    "common_voice_ru_33118975.mp3",
+    "common_voice_ru_33216895.mp3",
+    "common_voice_ru_34030873.mp3",
+    "common_voice_ru_34392639.mp3",
+    "common_voice_ru_34565102.mp3",
+    "common_voice_ru_34969228.mp3",
+    "common_voice_ru_35012922.mp3",
+    "common_voice_ru_35323541.mp3",
+    "common_voice_ru_36208351.mp3",
+    "common_voice_ru_36857172.mp3",
+    "common_voice_ru_37054223.mp3",
+    "common_voice_ru_37157740.mp3",
+    "common_voice_ru_37420370.mp3",
+    "common_voice_ru_37548531.mp3",
+    "common_voice_ru_37703710.mp3",
+    "common_voice_ru_38070688.mp3",
+    "common_voice_ru_38173980.mp3",
+    "common_voice_ru_38199413.mp3",
+    "common_voice_ru_38654780.mp3"
+   ],
+   "en": [
+    "common_voice_en_1027817.mp3",
+    "common_voice_en_138828.mp3",
+    "common_voice_en_149397.mp3",
+    "common_voice_en_17285889.mp3",
+    "common_voice_en_17365657.mp3",
+    "common_voice_en_17390419.mp3",
+    "common_voice_en_17911377.mp3",
+    "common_voice_en_17912708.mp3",
+    "common_voice_en_17923118.mp3",
+    "common_voice_en_18057195.mp3",
+    "common_voice_en_18142906.mp3",
+    "common_voice_en_182547.mp3",
+    "common_voice_en_18257271.mp3",
+    "common_voice_en_18274308.mp3",
+    "common_voice_en_1836386.mp3",
+    "common_voice_en_18376722.mp3",
+    "common_voice_en_18383765.mp3",
+    "common_voice_en_18417577.mp3",
+    "common_voice_en_18477582.mp3",
+    "common_voice_en_18566320.mp3",
+    "common_voice_en_18630436.mp3",
+    "common_voice_en_18632379.mp3",
+    "common_voice_en_18860699.mp3",
+    "common_voice_en_19046656.mp3",
+    "common_voice_en_19121021.mp3",
+    "common_voice_en_19493730.mp3",
+    "common_voice_en_19602152.mp3",
+    "common_voice_en_19654651.mp3",
+    "common_voice_en_19658862.mp3",
+    "common_voice_en_19680579.mp3",
+    "common_voice_en_19706830.mp3",
+    "common_voice_en_19711879.mp3",
+    "common_voice_en_19731614.mp3",
+    "common_voice_en_200844.mp3",
+    "common_voice_en_20406860.mp3",
+    "common_voice_en_20548125.mp3",
+    "common_voice_en_206927.mp3",
+    "common_voice_en_207600.mp3",
+    "common_voice_en_20803752.mp3",
+    "common_voice_en_214591.mp3",
+    "common_voice_en_215680.mp3",
+    "common_voice_en_22915961.mp3",
+    "common_voice_en_23236060.mp3",
+    "common_voice_en_23374679.mp3",
+    "common_voice_en_23539856.mp3",
+    "common_voice_en_24494935.mp3",
+    "common_voice_en_24789454.mp3",
+    "common_voice_en_25052659.mp3",
+    "common_voice_en_25134073.mp3",
+    "common_voice_en_25189876.mp3",
+    "common_voice_en_25635320.mp3",
+    "common_voice_en_26410448.mp3",
+    "common_voice_en_26550697.mp3",
+    "common_voice_en_26575216.mp3",
+    "common_voice_en_26997425.mp3",
+    "common_voice_en_27312101.mp3",
+    "common_voice_en_27326873.mp3",
+    "common_voice_en_27734771.mp3",
+    "common_voice_en_28701012.mp3",
+    "common_voice_en_29053823.mp3",
+    "common_voice_en_29206065.mp3",
+    "common_voice_en_30735068.mp3",
+    "common_voice_en_31143295.mp3",
+    "common_voice_en_31649071.mp3",
+    "common_voice_en_32097356.mp3",
+    "common_voice_en_32162974.mp3",
+    "common_voice_en_32371168.mp3",
+    "common_voice_en_32641837.mp3",
+    "common_voice_en_32643118.mp3",
+    "common_voice_en_32700766.mp3",
+    "common_voice_en_32792232.mp3",
+    "common_voice_en_32803060.mp3",
+    "common_voice_en_32814368.mp3",
+    "common_voice_en_32886.mp3",
+    "common_voice_en_35476564.mp3",
+    "common_voice_en_36313629.mp3",
+    "common_voice_en_36399988.mp3",
+    "common_voice_en_37014.mp3",
+    "common_voice_en_37416749.mp3",
+    "common_voice_en_37423082.mp3",
+    "common_voice_en_37651094.mp3",
+    "common_voice_en_37950203.mp3",
+    "common_voice_en_38173488.mp3",
+    "common_voice_en_39570833.mp3",
+    "common_voice_en_39575057.mp3",
+    "common_voice_en_39604205.mp3",
+    "common_voice_en_41883.mp3",
+    "common_voice_en_502054.mp3",
+    "common_voice_en_511126.mp3",
+    "common_voice_en_530337.mp3",
+    "common_voice_en_538427.mp3",
+    "common_voice_en_622601.mp3",
+    "common_voice_en_64022.mp3",
+    "common_voice_en_640424.mp3",
+    "common_voice_en_642929.mp3",
+    "common_voice_en_676715.mp3",
+    "common_voice_en_677893.mp3",
+    "common_voice_en_689489.mp3",
+    "common_voice_en_71646.mp3",
+    "common_voice_en_75748.mp3"
+   ]
+  },
+  "whisper": {
+   "device": "cpu",
+   "compute_type": "int8",
+   "cpu_threads": 4,
+   "beam_size": 5,
+   "vad_filter": true,
+   "language": "задан явно"
+  },
+  "normalization": "lower, ё->е, keep letters/digits/apostrophe, collapse spaces",
+  "hardware": {
+   "cpu": "Intel(R) Core(TM) Ultra 7 155H",
+   "physical_cores": 16,
+   "logical_cores": 22,
+   "ram_gb": 31.5,
+   "os": "Windows-11-10.0.26300-SP0",
+   "python": "3.12.15"
+  }
+ },
+ "results": [
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "utterances": 100,
+   "audio_seconds": 575.714875,
+   "transcribe_seconds": 57.69170670007588,
+   "load_seconds": 0.6332881000125781,
+   "wer": 0.41498881431767337,
+   "rtf": 0.10020881725537469
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "utterances": 100,
+   "audio_seconds": 630.408,
+   "transcribe_seconds": 49.51297819998581,
+   "load_seconds": 0.6332881000125781,
+   "wer": 0.35473340587595215,
+   "rtf": 0.0785411641349504
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "utterances": 100,
+   "audio_seconds": 575.714875,
+   "transcribe_seconds": 81.59469770005671,
+   "load_seconds": 0.49144060001708567,
+   "wer": 0.3131991051454139,
+   "rtf": 0.14172761768584963
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "utterances": 100,
+   "audio_seconds": 630.408,
+   "transcribe_seconds": 79.54350230022101,
+   "load_seconds": 0.49144060001708567,
+   "wer": 0.2763873775843308,
+   "rtf": 0.12617781230603198
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "utterances": 100,
+   "audio_seconds": 575.714875,
+   "transcribe_seconds": 219.29234219971113,
+   "load_seconds": 1.2311096000485122,
+   "wer": 0.15771812080536912,
+   "rtf": 0.38090442287028126
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "utterances": 100,
+   "audio_seconds": 630.408,
+   "transcribe_seconds": 202.0145468999399,
+   "load_seconds": 1.2311096000485122,
+   "wer": 0.17519042437431992,
+   "rtf": 0.32045048111689556
+  }
+ ],
+ "utterances": [
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_18852113.mp3",
+   "reference": "Ну, что же, нету этики, эстетики.",
+   "hypothesis": "Ну что же, нет аэтики, нет аэтики, нет аэтики."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_18940138.mp3",
+   "reference": "Но если эта тупиковая ситуация будет сохраняться, нам не следует винить механизм.",
+   "hypothesis": "Если это ты такого, что отца будет сохраняться, то есть этот митный хаинт."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_19059808.mp3",
+   "reference": "Следующий выступающий — представительница Новой Зеландии.",
+   "hypothesis": "Следующий вступающий, в принципе, новой изделений."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_19151461.mp3",
+   "reference": "Фактически многосторонний механизм разоружения испытывает серьезные трудности.",
+   "hypothesis": "Во-первых, с кем, на ресторанном фанильном разорожении, скидывается и верно отходить."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_19202510.mp3",
+   "reference": "Мы решительно осуждаем теракты в Кабуле, в результате которых погибло множество людей.",
+   "hypothesis": "Берешительна создави реакты в Каболев, это статикаторых, и похибла блорство людей."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_19499713.mp3",
+   "reference": "Как гласит священная библия, эти заповеди не претворяются в жизнь на небесах.",
+   "hypothesis": "Как гласить священное библии, эти заповеди не предворяются в жизнь на небесах."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_19504484.mp3",
+   "reference": "Раньше неинфекционные заболевания зачастую связывали с высоким уровнем экономического развития.",
+   "hypothesis": "Раньше не инфекционные заболевания, зачастую связывали с высоким уровнем экономического развития."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_19534125.mp3",
+   "reference": "Вьетнам намерен оказывать поддержку работе Специальной рабочей группы в ходе шестьдесят шестой сессии.",
+   "hypothesis": "Витном намерен оказывает поддержку работе специальные рабочие группы в ходе 66 сейсии."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_19590342.mp3",
+   "reference": "Нам нельзя их забывать.",
+   "hypothesis": "Нам нельзя и суббовать."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_19803113.mp3",
+   "reference": "Это наш мир, и он принадлежит всем нам.",
+   "hypothesis": "Это наш мир и он принадлежит всем нам."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_19803254.mp3",
+   "reference": "А что вы за народ?",
+   "hypothesis": "А что виза народ?"
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_19945744.mp3",
+   "reference": "Нашему правительству удалось нормализовать отношения с двумя странами: Венесуэлой и Эквадором.",
+   "hypothesis": "Нажемо правительство удалось сенормализовать отношение с дремя странными, вне слоем и ей к водорам."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_19966388.mp3",
+   "reference": "Этот доклад является одним из важных документов, отражающих взаимодействие Совета и Ассамблеи.",
+   "hypothesis": "Этот доклад является одним из важных документов отражающих рюзимодисты Совета и Асамблее."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_20001461.mp3",
+   "reference": "Европейский союз будет оставаться наблюдателем в Генеральной Ассамблее.",
+   "hypothesis": "Европейский Союз будет оставаться на блюдателю в генеральной и сомблее."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_20038143.mp3",
+   "reference": "Могу ли я считать, что Генеральная Ассамблея согласна с такой процедурой?",
+   "hypothesis": "Могуля считают, что генеральная сомбляя согласна с такой процедурой."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_20054525.mp3",
+   "reference": "Что касается восстановления и развития, ясно, что надо делать.",
+   "hypothesis": "Что касается восстановления и развития, ясно, что надо делать."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_20121924.mp3",
+   "reference": "Мы говорили о терроризме, войне, мире, изменении климата и нищете.",
+   "hypothesis": "Мы говорили о терроризме войне мере изменений климата и нишите."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_20142436.mp3",
+   "reference": "В последние недели и месяцы многие страны региона захлестывают волны массовых волнений и недовольства.",
+   "hypothesis": "Последние недели, месяцем многие страны региона захрёстывают волны массовых волнений и недовольства."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_20210850.mp3",
+   "reference": "Считаем, что пора предпринять дополнительные шаги, включая и отмену бесполетной зоны.",
+   "hypothesis": "Считаем, что пора предпринимать дополнительные шаги в ключе и отмены без полетной зоны."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_20400280.mp3",
+   "reference": "Мы хотим предоставить всем и каждому больше возможностей для содействия формированию будущего нашей страны.",
+   "hypothesis": "Мы хотим предоставить всем каждому большую возможность для судействия формирования будущей нашей страны."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_20440047.mp3",
+   "reference": "Если мы и останемся в одном доме — мы чужие.",
+   "hypothesis": "Если мы останемся в одном доме, мы чужие."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_20634182.mp3",
+   "reference": "Правительствам и людям по всему миру приходится нелегко.",
+   "hypothesis": "Правительств вам и людям по всем у миру приходится нелегко."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_20636296.mp3",
+   "reference": "Кроме того, во всех наших обсуждениях и форумах весьма быстро возрастает актуальность проблемы кибербезопасности.",
+   "hypothesis": "Кроме того, во всех наших обсуждениях и форумах весьма быстро возрастает актуальность проблемой кибербиза опасности."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_20704548.mp3",
+   "reference": "Еще не вся территория страны освобождена.",
+   "hypothesis": "Ещё не вся территория страна освобеждена."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_20842767.mp3",
+   "reference": "Мы должны предотвратить попадание оружия массового уничтожения в руки террористических групп.",
+   "hypothesis": "Мы должны предотвразить попадание оружия масса уничтожения в руке террестищий групп."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_20898008.mp3",
+   "reference": "Без роста практически невозможно обеспечить долгосрочное развитие людского потенциала и социальное развитие.",
+   "hypothesis": "Без роста практически невозможно обеспечить гугосрочный развитий ручком потенциалой социальной"
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_22716878.mp3",
+   "reference": "Население нуждается в доступе к здравоохранению, образованию, жилью, достойной работе и социальной защищенности.",
+   "hypothesis": "Массивения нуждается в доступе с рвах ранением образования жудил в остойной работе из оттанизащенность."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_22725894.mp3",
+   "reference": "Поддерживаем также создание пяти дополнительных непостоянных мест.",
+   "hypothesis": "Поддерживаем также создание пяти дополнечных, не постоянных мест."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_22877809.mp3",
+   "reference": "На венок и на оркестр.",
+   "hypothesis": "Новинок и наркистор."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_22923095.mp3",
+   "reference": "Горница была большая, с голландскою печью и перегородкой.",
+   "hypothesis": "Горнется полобольшая скаланская печю и перегородкой."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_23114798.mp3",
+   "reference": "Господи, кого назначать, как не тебя?",
+   "hypothesis": "Господи, кого назначать, как не тебя."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_23233911.mp3",
+   "reference": "В обществе, где она жила, такие слова производили действие самой остроумной шутки.",
+   "hypothesis": "В обществе, где она жила, такие слова производили действие самые остаумные шутки."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_23757792.mp3",
+   "reference": "– Мы остались глаз на глаз.",
+   "hypothesis": "Мы остались глаз на глаз."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_23784812.mp3",
+   "reference": "А меня и во сне не проси: не поеду.",
+   "hypothesis": "А меня и восстнений про си не поеду."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_24529765.mp3",
+   "reference": "Ты никогда и ни в чем не стеснял моей свободы.",
+   "hypothesis": "Ты никогда и не в чём не стеснял Мэйс в бод."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_24583911.mp3",
+   "reference": "Составной частью общей борьбы с терроризмом является предотвращение незаконного оборота наркотиков.",
+   "hypothesis": "Составного частью общей борьбы с терроризмом является бредсорращением незаконного обороты наркотиков."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_24612895.mp3",
+   "reference": "Душевно рад и благодарен за доброе намерение посетить нас",
+   "hypothesis": "Душевна рад и благодарен за доброе намерение посетить нас."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_24822220.mp3",
+   "reference": "Короче говоря, нам необходимо налаживать новые партнерства.",
+   "hypothesis": "Короче говоря, нам необходимо налаживать новые партнерства."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_24990849.mp3",
+   "reference": "Ты уверен?",
+   "hypothesis": "Ты уверен? Да-да"
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_24998489.mp3",
+   "reference": "Эти изменения учитывают междисциплинарный и многосекторальный характер вопросов, касающихся молодежи.",
+   "hypothesis": "эти изменения учитывают между стлинарным на госикторальной характеру вопросов, касающихся молодежи."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_25011415.mp3",
+   "reference": "Не поклонясь до земли, и грибов не поднимешь.",
+   "hypothesis": "Не поклоняется за земле и грибов для продеймеж."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_25381674.mp3",
+   "reference": "Жуняша тихонько ставила на окно зажженную курительную свечку, подложивши под нее грош.",
+   "hypothesis": "Женяши тихонько ставила на окно зажонную курительную свечку, подваживши под нее грош."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_25513971.mp3",
+   "reference": "Благодарю представителя Перу за его заявление.",
+   "hypothesis": "Благодарю вам приставить лент по пирогу, сево, севренью."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_25603349.mp3",
+   "reference": "В текущем году мы стали свидетелями масштабных изменений в регионе Ближнего Востока.",
+   "hypothesis": "В чекущем году мы старые соединили мы в штабных деменения в регионе влежнего сока."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_25649970.mp3",
+   "reference": "Государства и народы всего мира ждут от Ассамблеи действий по осуществлению Декларации.",
+   "hypothesis": "На сутарстве народы все у мира ждут от осомболей и действий по существлению декларации."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_25825166.mp3",
+   "reference": "Разрыв между бедными и богатыми все растет.",
+   "hypothesis": "Растрыв между бедными и богатыми и все растёт."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_25829556.mp3",
+   "reference": "Да упокоится покойный президент с миром.",
+   "hypothesis": "Да, упакается, покойный президент с миром."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_25936596.mp3",
+   "reference": "Я знаю, что такая же ситуация существует и в других странах.",
+   "hypothesis": "Я знаю, что такая же ситуация существует и других странах."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_26089668.mp3",
+   "reference": "У окна сидела старушка в телогрейке и с платком на голове.",
+   "hypothesis": "В окна сидела старушка в целогреек и спатком на голове."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_26104035.mp3",
+   "reference": "Я поехала бы, если бы можно было достать ложу.",
+   "hypothesis": "Я поехала бы, если бы можно было достать ложу."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_26186799.mp3",
+   "reference": "Болгария — страна с гордой и неспокойной историей.",
+   "hypothesis": "Болгарию страна с гордой и беспокойной истории."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_26349978.mp3",
+   "reference": "За чаем продолжался тот же приятный, полный содержания разговор.",
+   "hypothesis": "Зачем продолжался тот же приятный, полный содержание разговор?"
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_26569213.mp3",
+   "reference": "Эту практику необходимо объединить с проведением дальнейших неформальных консультаций после распространения проекта доклада.",
+   "hypothesis": "эту практику необходимо объединить с проведением дальнейших неформальных консультаций. После распространения проекта доклада."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_26609175.mp3",
+   "reference": "Такие действия Израиля вновь показывают всему миру, что он не заинтересован в мире.",
+   "hypothesis": "Такие действия Израиля вновь показывают всю меру, что он не заинтересован в мире."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_26613365.mp3",
+   "reference": "А теперь я приглашаю взять слово делегата Казахстана господина Мурата Нуртлеуова.",
+   "hypothesis": "А теперь я приглашаю взять слово, деликат оказавстанно господином Амурата Нурт Леугова"
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_26823344.mp3",
+   "reference": "Сегодня мы в оказались в опасном тупике.",
+   "hypothesis": "Сегодня мы оказались в опасном тупике."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_26839801.mp3",
+   "reference": "Прочие смутились и отбежали; я воспользовался этой минутою, пришпорил лошадь и поскакал.",
+   "hypothesis": "Прочи, смутились я отбежать, я воспользовался это и минуты, пришпорил ложать и паскакал."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_26965953.mp3",
+   "reference": "Хотя мы сделали важные шаги к достижению этой цели, сохраняются значительные проблемы.",
+   "hypothesis": "Хотя мы сделали важные шеих движения этой цели, сохраняются значительно проблемы."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_26966923.mp3",
+   "reference": "Организация Объединенных Наций наделена уникальными полномочиями, позволяющими ей влиять на наше коллективное будущее.",
+   "hypothesis": "Организация обеденённых нацелина уникальным полном мочами позволяющими ей вриять на наших лифтивное будущее."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_27015554.mp3",
+   "reference": "Таким образом, ясно, что государствам-участникам нужно лучше координировать свои действия.",
+   "hypothesis": "Таким образом, ясно, что к создарному часть камнужна лучше карденирует свои действия."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_27151182.mp3",
+   "reference": "– Это что значит? – сказал, нахмурясь, Пугачев.",
+   "hypothesis": "Что это значит? Сказал нахмурить пугачок."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_27274365.mp3",
+   "reference": "Инстанс пользовательского приложения",
+   "hypothesis": "Инстанспользовательского приложения."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_27567046.mp3",
+   "reference": "В этом месте я хотел бы сделать ряд кратких замечаний в своем национальном качестве.",
+   "hypothesis": "В этом месте я хотел бы сделать ряд кратких замечания в своём ценальном качестве."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_27858365.mp3",
+   "reference": "Литва считает, что необходимо твердо соблюдать единые стандарты ядерной безопасности.",
+   "hypothesis": "Летвай, считай, что необходимо to вёртваться в людяте единственной стандарты, и я за мебезопасность."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_28305910.mp3",
+   "reference": "Ямщик ходил кругом, от нечего делать улаживая упряжь.",
+   "hypothesis": "Я мсик ходил кругом, отмечего делать лаживая упресс."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_28432765.mp3",
+   "reference": "Возможность обслуживания инженерной инфраструктуры без перерыва работы дата-центра",
+   "hypothesis": "Бозможность обслуживания инженерных растуктура без перерыва, работая дата центра."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_28542782.mp3",
+   "reference": "Сокращение потребления соли — одна из наиболее экономически эффективных, осуществимых и доступного мер здравоохранения.",
+   "hypothesis": "Сокрещение потребления сода, одна из наимбодной экономин чувствительственных осуществимов и доступного нервы правоохранения."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_29804908.mp3",
+   "reference": "Если постараться, можно стать идеальным. Но что, если нет?",
+   "hypothesis": "Если посораться, можно соцтизиально, но что, если нет?"
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_30274533.mp3",
+   "reference": "Я придвигаю к окну столик и сажусь за него.",
+   "hypothesis": "Я предвигаю как на столик и сожусь на него."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_30274534.mp3",
+   "reference": "Я погиб, это ясно!",
+   "hypothesis": "Я погиб, это ясно."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_30278716.mp3",
+   "reference": "Лучше сядьте, а то вы можете упасть.",
+   "hypothesis": "Лучше сядьте, а то вы можете упасть."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_30520231.mp3",
+   "reference": "Так и было решено.",
+   "hypothesis": "Так и было решено."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_30560465.mp3",
+   "reference": "Вы меня хотите убить?",
+   "hypothesis": "Вы меня хотите убить?"
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_30641427.mp3",
+   "reference": "Художник и художницы расселись по своим местам и начали рисовать натурщицу.",
+   "hypothesis": "художники и художницы, расселись по своему местам и начали сырать на туручешь."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_31251939.mp3",
+   "reference": "сделать",
+   "hypothesis": "Сделать."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_31361678.mp3",
+   "reference": "Весеннее солнце светит в окно, и я жмурюсь от его лучей.",
+   "hypothesis": "Весение солнце светит в окно и я же мулюсь от него лучей."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_31506076.mp3",
+   "reference": "Все члены мои затекли и плохо сгибаются.",
+   "hypothesis": "Все члены мои затекли и плохо сгибаются."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_32128736.mp3",
+   "reference": "Теперь каждый отвечает за самого себя.",
+   "hypothesis": "Теперь каждая отвечает за самого себя."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_32193863.mp3",
+   "reference": "Это ему наше поведение не нравится.",
+   "hypothesis": "Это ему, наше поведение не нравится."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_32428547.mp3",
+   "reference": "Может быть, действительно не Вы принесли этот злосчастный букет?",
+   "hypothesis": "Может быть действительно не вы принесли это злочастный букет?"
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_33076932.mp3",
+   "reference": "По первому зову — прохожих ссыпят на камень быков.",
+   "hypothesis": "по первому зову прохожих сыпет на камень быков."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_33118975.mp3",
+   "reference": "Молодая баба работала легко, весело и ловко.",
+   "hypothesis": "Но отдая баба работала легко, висло и ловко."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_33216895.mp3",
+   "reference": "Невроз выступает из этого ряда.",
+   "hypothesis": "Не врос выступает из этого ряда."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_34030873.mp3",
+   "reference": "Попалили денек-другой из ружей и думаем — старому нос утрем.",
+   "hypothesis": "Пополили тенёк от рукой из рожей и думаем, старому носу трём."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_34392639.mp3",
+   "reference": "Твоим рукам нужно отдохнуть.",
+   "hypothesis": "В моем рукам нужно отдохнуть."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_34565102.mp3",
+   "reference": "Дурная голова ногам покоя не дает.",
+   "hypothesis": "Дурная голова, на гампакуэ не дает."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_34969228.mp3",
+   "reference": "Левин, подойдя к барабану, отстранил Федора и сам взялся подавать.",
+   "hypothesis": "Ливен по наедем барабану, отстраним фёдера и самый золси подавать."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_35012922.mp3",
+   "reference": "И хуже всего то, что она уже... Надо же это всё как нарочно!",
+   "hypothesis": "И хуже всего то, что она уже надо же, это все как норожно."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_35323541.mp3",
+   "reference": "Мозги шлифуем рашпилем языка.",
+   "hypothesis": "Мозгишли хвоем рашпелем мизыка."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_36208351.mp3",
+   "reference": "Под конец уже нельзя было делать вид, что опоздание жениха незаметно.",
+   "hypothesis": "Под конец уже нельзя было делать вид, что поздание жениха незаметно."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_36857172.mp3",
+   "reference": "И, решившись отказаться от приглашения Метрова, Левин в конце заседания подошел к нему.",
+   "hypothesis": "И решившийся отказаться от приглашения метрова, Левина в конце всегда не подошел к нему."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_37054223.mp3",
+   "reference": "Рецессионные тенденции в этих странах подрывают доверие к мировым финансовым рынкам и рынкам капитала.",
+   "hypothesis": "В странах подрывают двери через трансом рынка в рынках капитала."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_37157740.mp3",
+   "reference": "Тут вызвался он выучить меня играть на биллиарде.",
+   "hypothesis": "Тут вызвался он выучить меня и играть на Бельарде."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_37420370.mp3",
+   "reference": "Его там просто нет.",
+   "hypothesis": "И вот он просто нет."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_37548531.mp3",
+   "reference": "Сегодня в двадцатый раз за свою историю Генеральная Ассамблея практически единодушно осудила блокаду.",
+   "hypothesis": "И в отца-то и раз за свою историю, генеральная самая практический едионодушно осудела блокаду."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_37703710.mp3",
+   "reference": "Кроме того, были проведены два очень важных обзора.",
+   "hypothesis": "Кроме того, были проедены 2 очень важных обзор."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_38070688.mp3",
+   "reference": "Если президент не признает голосование собственного парламента, он уже не президент.",
+   "hypothesis": "Если президент не признает голосование собственного парламента, он же не президент."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_38173980.mp3",
+   "reference": "Каждый день раскрывай эту тетрадку и вписывай сюда не менее пол страницы.",
+   "hypothesis": "Каждый день раскроет эту тетратку и вписывай сюда не менее пол страницы."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_38199413.mp3",
+   "reference": "дерево",
+   "hypothesis": "Держи вам."
+  },
+  {
+   "model": "tiny",
+   "lang": "ru",
+   "file": "common_voice_ru_38654780.mp3",
+   "reference": "Все чаще звучат требования об изменении нашего образа жизни и работы.",
+   "hypothesis": "Все чаще звучат требований об изменении нашего образа жизни работа."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_1027817.mp3",
+   "reference": "Cheryl asked me about visiting the poetry slam with her tomorrow.",
+   "hypothesis": "Shall you ask me about visiting the Portis Lab hotel tomorrow?"
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_138828.mp3",
+   "reference": "Even the guides spoke very little to one another.",
+   "hypothesis": "Even the guy spoke very little to one another."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_149397.mp3",
+   "reference": "He was alarmed by what had happened.",
+   "hypothesis": "He was alarmed by what had happened."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_17285889.mp3",
+   "reference": "I suspect this may be someone new making themselves known.",
+   "hypothesis": "I suspect this may be someone new making themselves known."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_17365657.mp3",
+   "reference": "He kept driving at full speed, totally unfazed by the flap, flap, flap of the burst tyre.",
+   "hypothesis": "You can drive in and cross with the timing of this by the fact that we are on this side."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_17390419.mp3",
+   "reference": "What is it you want?",
+   "hypothesis": "What is it you want?"
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_17911377.mp3",
+   "reference": "Whether and how to ethically kill lobsters is disputed.",
+   "hypothesis": "Whether and how to ethically kill Lobsters is disputed."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_17912708.mp3",
+   "reference": "Fine soap saves tender skin.",
+   "hypothesis": "Fine, so save the tender skin."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_17923118.mp3",
+   "reference": "This section deals with the caveats of the proposed method.",
+   "hypothesis": "This section deals with the caveats of the proposed method."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_18057195.mp3",
+   "reference": "This obviously hurt the economy, as well as city income.",
+   "hypothesis": "It's obviously hurt the economy, as well as the income."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_18142906.mp3",
+   "reference": "Look, you really need to sort yourself out.",
+   "hypothesis": "Lucky you really need to start a set fall."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_182547.mp3",
+   "reference": "Tatarka is a rapper from Russia, she raps in tatar.",
+   "hypothesis": "Tatarka is a rapper from Russia she raps in Tatar. Tatarka is a rapper from Russia she raps in Tatar."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_18257271.mp3",
+   "reference": "The tracking reference did not work.",
+   "hypothesis": "The track and reference did not wait."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_18274308.mp3",
+   "reference": "The tenant always paid his rent on time.",
+   "hypothesis": "The tenor always paid his rent on time."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_1836386.mp3",
+   "reference": "Mount Everest is found on the international boarder between China and Nepal.",
+   "hypothesis": "Mount Everest is found and found on the International border between China and Nepal."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_18376722.mp3",
+   "reference": "When are we leaving for the party?",
+   "hypothesis": "When are we leaving for the party?"
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_18383765.mp3",
+   "reference": "Scientists believe the Solar System formed around four point six billion years ago.",
+   "hypothesis": "Scientists believe the solar system formed around 4.6 billion years ago."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_18417577.mp3",
+   "reference": "I'm not sure I'd notice the difference.",
+   "hypothesis": "I'm not sure I'd notice the difference."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_18477582.mp3",
+   "reference": "Yay! Sounds amazing!",
+   "hypothesis": "Yeah, it sounds amazing."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_18566320.mp3",
+   "reference": "Some towels were tumbled upon the floor beside the bath.",
+   "hypothesis": "simple heard, simple to come to us for the sake of God.\""
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_18630436.mp3",
+   "reference": "That cannot do.",
+   "hypothesis": "That cannot do."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_18632379.mp3",
+   "reference": "The ice lolly melted in the sweltering heat.",
+   "hypothesis": "The ice lollipop fit in the sweltering heat."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_18860699.mp3",
+   "reference": "Scared, the men flee the camp the next morning.",
+   "hypothesis": "Scared for the month when the camp is the next morning."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_19046656.mp3",
+   "reference": "\"Slow Tango\" originally appeared in the Wim Wenders film \"Faraway, So Close!",
+   "hypothesis": "floating or originally occurred in the wind when the film fell away, so close."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_19121021.mp3",
+   "reference": "The cellist, Martin McCarrick, later joined Therapy?",
+   "hypothesis": "The chillest Martin McCallack where the John McCallack is."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_19493730.mp3",
+   "reference": "The Pine Hill Schools serve public school students in pre-kindergarten through twelfth grade.",
+   "hypothesis": "The Pioneer School serves public schools, students, and Pre-Kindregard and through 12th grade."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_19602152.mp3",
+   "reference": "The area was surrounded by a wooden fence, later replaced by a concrete wall.",
+   "hypothesis": "The area was surrounded by a wooden fence, later replaced by a concrete wall."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_19654651.mp3",
+   "reference": "The accident killed two people.",
+   "hypothesis": "Yeah, it's a good kill to people."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_19658862.mp3",
+   "reference": "All of this activity in Milwaukee was in no way unique.",
+   "hypothesis": "All of this activity in Milwaki was in Norway in Lake."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_19680579.mp3",
+   "reference": "It also inhabits clearings in mixed deciduous forests of oak and beech.",
+   "hypothesis": "It also inhabits tearing and makes deciduous forest of oak and beets."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_19706830.mp3",
+   "reference": "His job was to find the director and the other board members.",
+   "hypothesis": "He's job was to find the director and the other board members."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_19711879.mp3",
+   "reference": "Teaching units at this University were originally called \"department\".",
+   "hypothesis": "Teaching the nurse and this university were originally all in the park night."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_19731614.mp3",
+   "reference": "Following is a list of civil wars in ancient Rome.",
+   "hypothesis": "Following his last civil war is an ancient room."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_200844.mp3",
+   "reference": "Waste not, want not.",
+   "hypothesis": "They are not one not"
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_20406860.mp3",
+   "reference": "Albert and Edmonton-Spruce Grove.",
+   "hypothesis": "Albert and Eggman Towns Priest Glove."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_20548125.mp3",
+   "reference": "Bittner is currently endorsed by Pearl Drums and hardware.",
+   "hypothesis": "Bittner is quarantined, or is like a run and are weird."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_206927.mp3",
+   "reference": "I came over with Johnny.",
+   "hypothesis": "I came over with Johnny."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_207600.mp3",
+   "reference": "Instead of having to stop and start after every keyword or symbol.",
+   "hypothesis": "Instead of having to stop and start at the end picking good or simple."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_20803752.mp3",
+   "reference": "A treatment used sometimes is endoscopic band ligation.",
+   "hypothesis": "A treatment used sometimes in aeroscopic band bands litigation."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_214591.mp3",
+   "reference": "Two children are watching a giant bubble float through the air.",
+   "hypothesis": "to children are watching a giant bubble float through the air."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_215680.mp3",
+   "reference": "A little girl in a yellow shirt is leaning against a wall.",
+   "hypothesis": "Little girl and the yellow shirt is leaning against the board."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_22915961.mp3",
+   "reference": "Due to her symbolization of compassion, in East Asia, Guanyin is associated with vegetarianism.",
+   "hypothesis": "Due to a symbolisation of compassion in East Asia, one in is associated with vegetarianism."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_23236060.mp3",
+   "reference": "It is not subject to losses created by market fluctuations.",
+   "hypothesis": "It is not subject to losses created by market fluctuations."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_23374679.mp3",
+   "reference": "They were filmed in black and white.",
+   "hypothesis": "They were filmed in black and white."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_23539856.mp3",
+   "reference": "A musician who was to become one of the label's best sellers was discovered.",
+   "hypothesis": "A musician who has become one of the label's best cellars was discovered."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_24494935.mp3",
+   "reference": "This is consistent with the different meanings of the word 'military'.",
+   "hypothesis": "is in consistent with different meanings of the water milliter."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_24789454.mp3",
+   "reference": "Today the entire area is covered with housing.",
+   "hypothesis": "Today the entire area is covered with housing."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_25052659.mp3",
+   "reference": "For over one hundred years, Tunapuna has been a Carnival venue.",
+   "hypothesis": "For over 100 years, we're now almost in a car now and then."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_25134073.mp3",
+   "reference": "It funds the educational activities of the Fraternity.",
+   "hypothesis": "it finds the educational activities of the fraternity."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_25189876.mp3",
+   "reference": "Some can tolerate salt, fresh, and brackish water.",
+   "hypothesis": "Some cantalorid salt fresh in the brakish water."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_25635320.mp3",
+   "reference": "Louis died of dysentery at the siege.",
+   "hypothesis": "Louis died of dysentery at the siege."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_26410448.mp3",
+   "reference": "I can wait.",
+   "hypothesis": "I come with."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_26550697.mp3",
+   "reference": "Only one \"O\" device may be worn per ribbon.",
+   "hypothesis": "Only one or the vice might be what pet reborn."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_26575216.mp3",
+   "reference": "The exhibitions were a huge success.",
+   "hypothesis": "The exhibitions were a huge success."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_26997425.mp3",
+   "reference": "He is a very prolific writer.",
+   "hypothesis": "I'm going to pay you for what I'm going to do."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_27312101.mp3",
+   "reference": "He received a cand.phil.",
+   "hypothesis": "You received a candy."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_27326873.mp3",
+   "reference": "Strip versions of The Persuaders!",
+   "hypothesis": "trip versions of the procedures."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_27734771.mp3",
+   "reference": "This may indicate subarachnoid hemorrhage or meningitis.",
+   "hypothesis": "This may indicate it's a rock-nide hemorrhage of a meningitis."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_28701012.mp3",
+   "reference": "The Peace Arch symbolizes a long history of peace between the two nations.",
+   "hypothesis": "The bees are symbolizes a long history of bees between the two nations."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_29053823.mp3",
+   "reference": "The Olympia exhibition hall is just over the western border in West Kensington.",
+   "hypothesis": "The Olympia adduition, or is just over the western border in this consent camp."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_29206065.mp3",
+   "reference": "All books written by Jude Watson.",
+   "hypothesis": "all books written by Trudewood Watson."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_30735068.mp3",
+   "reference": "His uncle Mike Shula was the former head coach at Alabama.",
+   "hypothesis": "Even Kerl Mike Schula was the former H coach at Alabama."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_31143295.mp3",
+   "reference": "It will not have an orbiter.",
+   "hypothesis": "It will not have a orbital."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_31649071.mp3",
+   "reference": "He is responsible for the administration and the operational control of the Jamaican military.",
+   "hypothesis": "Please responsible for the administration and the operational control of the Jamaican military."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_32097356.mp3",
+   "reference": "The wings are dark.",
+   "hypothesis": "The wings are dark"
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_32162974.mp3",
+   "reference": "Turkey and Samoa have friendly relations.",
+   "hypothesis": "Turkey and some more have friendly relations."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_32371168.mp3",
+   "reference": "The forest around the lake is mainly Southern Tropical dry Deciduous Forest.",
+   "hypothesis": "The forest around the lake is mainly how the tropical tried this CDF's forest."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_32641837.mp3",
+   "reference": "The bus was travelling between Masaka and Kampala.",
+   "hypothesis": "The bus was traveling between Masaka and Kampala."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_32643118.mp3",
+   "reference": "The treaty is silent on the Kingdom of Volterra and remains under Napoleonic control.",
+   "hypothesis": "It's a previous silent on the kingdom of Voltaera and remains under Napoleonic control."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_32700766.mp3",
+   "reference": "Directors working with him offered character roles in serials.",
+   "hypothesis": "Directors working with him offered character roles in series."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_32792232.mp3",
+   "reference": "Baidu Search is the most popular search engine in China.",
+   "hypothesis": "By do search is the most popular search changing in China."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_32803060.mp3",
+   "reference": "The following is the list of Leaders of the Opposition in the Assembly.",
+   "hypothesis": "The following is the list of leaders of the opposition in the assembly."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_32814368.mp3",
+   "reference": "The colouring of this species is very remarkable.",
+   "hypothesis": "The coloring of the species is very remarkable."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_32886.mp3",
+   "reference": "We need grain to keep our mules healthy.",
+   "hypothesis": "We need grain to keep our meals healthy."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_35476564.mp3",
+   "reference": "Deir Alla was the first Bronze Age city excavated in Jordan.",
+   "hypothesis": "Dear Allah was the first Broge HCT excavated in Jordan"
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_36313629.mp3",
+   "reference": "The subplot regarding the affectionate gorilla originally presented a female simian pursuing Costello.",
+   "hypothesis": "The subplot regarding the affectionate gorilla originally presented a female simian pursuing Costello."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_36399988.mp3",
+   "reference": "Despite this, the move was unpopular with many local residents.",
+   "hypothesis": "Despite this, the move was unpopular with many local residents."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_37014.mp3",
+   "reference": "Well, then, we've got a problem.",
+   "hypothesis": "Well then, we've got a problem."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_37416749.mp3",
+   "reference": "Currently, he lives in West Nyack, New York.",
+   "hypothesis": "Currently he lives in West Niac, New York."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_37423082.mp3",
+   "reference": "When I entered that quiet thoroughfare it seemed deserted.",
+   "hypothesis": "When I entered that quite tough way, it seemed disappointed."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_37651094.mp3",
+   "reference": "He was survived by his wife, Donna, and two daughters, Elizabeth and Marilyn.",
+   "hypothesis": "He was survived by his wife, Donna, and two lotus hills within Marlin."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_37950203.mp3",
+   "reference": "Agro himself went on to host \"Agro's Cartoon Connection\" and \"The Super Sunday Show\".",
+   "hypothesis": "Agro himself went on to host Agro's cartoon connection and the Super Sunday show."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_38173488.mp3",
+   "reference": "Dewan Md.",
+   "hypothesis": ""
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_39570833.mp3",
+   "reference": "Bolt-on fender flares and a large rear spoiler have been added.",
+   "hypothesis": "Bolt on Fender Flares in the large rear spoiler have been added."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_39575057.mp3",
+   "reference": "\"Artigliere\" has been placed in reserve.",
+   "hypothesis": "Arctic clear has been just placed in the serve"
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_39604205.mp3",
+   "reference": "Fite has said that she found the character unappealing: I thought, 'A cat?",
+   "hypothesis": "Fight, I said that she found the character unappealing. I thought, okay, I'll kill it."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_41883.mp3",
+   "reference": "Several people are hugging each other inside a bar",
+   "hypothesis": "several people are hugging each other inside the bar."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_502054.mp3",
+   "reference": "The group from Belgium plans to go hiking on Wednesday.",
+   "hypothesis": "The group from Belgium plans to go hiking on Wednesday."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_511126.mp3",
+   "reference": "Better abort it before you get tangled up!",
+   "hypothesis": "Better aboard before you get tangled up."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_530337.mp3",
+   "reference": "\"It's a dream in the language of the world,\" she said.",
+   "hypothesis": "It's a dream in the language of the world. She said"
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_538427.mp3",
+   "reference": "I'm so hungry I could faint.",
+   "hypothesis": "I'm so hungry I could fade."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_622601.mp3",
+   "reference": "Three young adults sit on the roof of a building overlooking some hills and a tower",
+   "hypothesis": "Three young adults sit on the roof of a building over a lot of some hills and a shower."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_64022.mp3",
+   "reference": "One dog wades in the water while another dog is on land.",
+   "hypothesis": "One dog waging the water while another dog is on land."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_640424.mp3",
+   "reference": "There were really, I think, two or three hundred people elbowing one another.",
+   "hypothesis": "They were really, I think, to are 300 people helping one another. They were really, I think, are 300 people helping another."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_642929.mp3",
+   "reference": "Maybe the church, with the sycamore growing from within, had been haunted.",
+   "hypothesis": "Maybe the church with the Sikomar growing from a thin had been haunted."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_676715.mp3",
+   "reference": "You have developed a serious case of pneumonia.",
+   "hypothesis": "You have developed a serious case of pneumonia."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_677893.mp3",
+   "reference": "A pox upon me for a clumsy thing.",
+   "hypothesis": "The park's upon you for a clumsy thing."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_689489.mp3",
+   "reference": "A windsurfer speeds towards the beach.",
+   "hypothesis": "A wind surfer speeds towards the beach."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_71646.mp3",
+   "reference": "This was the strangest of all things that ever came to earth from outer space.",
+   "hypothesis": "This was the strangest or fourth thing that ever came to her from older space."
+  },
+  {
+   "model": "tiny",
+   "lang": "en",
+   "file": "common_voice_en_75748.mp3",
+   "reference": "Henderson was taking it in.",
+   "hypothesis": "Henderson was taking it in."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_18852113.mp3",
+   "reference": "Ну, что же, нету этики, эстетики.",
+   "hypothesis": "Ну что же, не тройди-ки, не трой сяди-ки."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_18940138.mp3",
+   "reference": "Но если эта тупиковая ситуация будет сохраняться, нам не следует винить механизм.",
+   "hypothesis": "Если это в таковом ситуации, будет сохраняться и не следить, не хайнивать."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_19059808.mp3",
+   "reference": "Следующий выступающий — представительница Новой Зеландии.",
+   "hypothesis": "Следующий выступающий представительница Новой Зеландии."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_19151461.mp3",
+   "reference": "Фактически многосторонний механизм разоружения испытывает серьезные трудности.",
+   "hypothesis": "Отлически на госпорание и поневый дороженое спитывайте ее на открепление."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_19202510.mp3",
+   "reference": "Мы решительно осуждаем теракты в Кабуле, в результате которых погибло множество людей.",
+   "hypothesis": "Берешительно солдаем реактовка були в этот стати которых погибло множество людей."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_19499713.mp3",
+   "reference": "Как гласит священная библия, эти заповеди не претворяются в жизнь на небесах.",
+   "hypothesis": "Как гласит священная библия, эти заповеди не претворяются в жизнь на небесах."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_19504484.mp3",
+   "reference": "Раньше неинфекционные заболевания зачастую связывали с высоким уровнем экономического развития.",
+   "hypothesis": "Раньше не инфекционные заболевания, зачастую связи были с высоким уровнем экономического развития."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_19534125.mp3",
+   "reference": "Вьетнам намерен оказывать поддержку работе Специальной рабочей группы в ходе шестьдесят шестой сессии.",
+   "hypothesis": "Вет нам намеренно оказывает поддержку работе специальной рабочей группы в ходе 66 сессии."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_19590342.mp3",
+   "reference": "Нам нельзя их забывать.",
+   "hypothesis": "Нам нельзя их забывать."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_19803113.mp3",
+   "reference": "Это наш мир, и он принадлежит всем нам.",
+   "hypothesis": "Это наш мир, и он принадлежит всем нам."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_19803254.mp3",
+   "reference": "А что вы за народ?",
+   "hypothesis": "А что виза на лод?"
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_19945744.mp3",
+   "reference": "Нашему правительству удалось нормализовать отношения с двумя странами: Венесуэлой и Эквадором.",
+   "hypothesis": "Нажему правительству удалось нормализовать отношения с двумя странными венесвелами и эквадором."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_19966388.mp3",
+   "reference": "Этот доклад является одним из важных документов, отражающих взаимодействие Совета и Ассамблеи.",
+   "hypothesis": "Этот доклад является одним из важных документов отражающих взаимодействие совета и ассамблей."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_20001461.mp3",
+   "reference": "Европейский союз будет оставаться наблюдателем в Генеральной Ассамблее.",
+   "hypothesis": "Европейский союз будет оставаться наблюдателем в генеральной эсомблее."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_20038143.mp3",
+   "reference": "Могу ли я считать, что Генеральная Ассамблея согласна с такой процедурой?",
+   "hypothesis": "Могу ли я считать, что генеральная сомблея согласна с такой процедурой?"
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_20054525.mp3",
+   "reference": "Что касается восстановления и развития, ясно, что надо делать.",
+   "hypothesis": "Что касается восстановления и развития, ясно, что надо делать."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_20121924.mp3",
+   "reference": "Мы говорили о терроризме, войне, мире, изменении климата и нищете.",
+   "hypothesis": "Мы говорили о терроризме войне мире изменений климата и нищите."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_20142436.mp3",
+   "reference": "В последние недели и месяцы многие страны региона захлестывают волны массовых волнений и недовольства.",
+   "hypothesis": "Последние недели месяцы, многие страны региона захлёстывают волны массовых волнений и недовольства."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_20210850.mp3",
+   "reference": "Считаем, что пора предпринять дополнительные шаги, включая и отмену бесполетной зоны.",
+   "hypothesis": "Считаем, что пора предпринять дополнительные шаги, включая и отмена бесполётной зоны."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_20400280.mp3",
+   "reference": "Мы хотим предоставить всем и каждому больше возможностей для содействия формированию будущего нашей страны.",
+   "hypothesis": "Мы хотим предоставить всем каждому большего возможностей для содействия формирования по дощей нашей страны."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_20440047.mp3",
+   "reference": "Если мы и останемся в одном доме — мы чужие.",
+   "hypothesis": "Если мы останемся в одном доме, мы чужие."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_20634182.mp3",
+   "reference": "Правительствам и людям по всему миру приходится нелегко.",
+   "hypothesis": "Правительность вам и людям по всему миру приходится нелегко."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_20636296.mp3",
+   "reference": "Кроме того, во всех наших обсуждениях и форумах весьма быстро возрастает актуальность проблемы кибербезопасности.",
+   "hypothesis": "Кроме того, обо всех наших обсуждениях и форумах весьма быстро возрастает актуальность проблемы кибер безопасности."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_20704548.mp3",
+   "reference": "Еще не вся территория страны освобождена.",
+   "hypothesis": "еще не вся территория страна освобождена"
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_20842767.mp3",
+   "reference": "Мы должны предотвратить попадание оружия массового уничтожения в руки террористических групп.",
+   "hypothesis": "Мы должны предотвратить попадание оружия массового ничтожения в руке террессистий групп."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_20898008.mp3",
+   "reference": "Без роста практически невозможно обеспечить долгосрочное развитие людского потенциала и социальное развитие.",
+   "hypothesis": "Без роста пактически невозможно обеспечить благосрочные развития людькоп-тенциалы из социального развития."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_22716878.mp3",
+   "reference": "Население нуждается в доступе к здравоохранению, образованию, жилью, достойной работе и социальной защищенности.",
+   "hypothesis": "Масигение нуждается в доступе в здравоохранению образования РУДЁ, застойная работа и социальная защищенность."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_22725894.mp3",
+   "reference": "Поддерживаем также создание пяти дополнительных непостоянных мест.",
+   "hypothesis": "Поддерживаем также создание пяти дополнительных, не постоянных мест."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_22877809.mp3",
+   "reference": "На венок и на оркестр.",
+   "hypothesis": "На виног и на аргестер."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_22923095.mp3",
+   "reference": "Горница была большая, с голландскою печью и перегородкой.",
+   "hypothesis": "Горница была большая с колонской печью и перегородкой."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_23114798.mp3",
+   "reference": "Господи, кого назначать, как не тебя?",
+   "hypothesis": "Господи, кого назначать, как не тебя?"
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_23233911.mp3",
+   "reference": "В обществе, где она жила, такие слова производили действие самой остроумной шутки.",
+   "hypothesis": "В обществе, где она жила, такие слова производители действия самые основные шутки."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_23757792.mp3",
+   "reference": "– Мы остались глаз на глаз.",
+   "hypothesis": "Мы остались глаз на глаз."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_23784812.mp3",
+   "reference": "А меня и во сне не проси: не поеду.",
+   "hypothesis": "А меня и в остине проси, не поеду."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_24529765.mp3",
+   "reference": "Ты никогда и ни в чем не стеснял моей свободы.",
+   "hypothesis": "Ты никогда и ни в чем не стеснял моих свобод."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_24583911.mp3",
+   "reference": "Составной частью общей борьбы с терроризмом является предотвращение незаконного оборота наркотиков.",
+   "hypothesis": "Состав новый частью общей борьбы с терроризмом является притрощением незаконного обороты наркотиков."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_24612895.mp3",
+   "reference": "Душевно рад и благодарен за доброе намерение посетить нас",
+   "hypothesis": "Душевный рад, и благодарен за доброе намерение посетить нас."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_24822220.mp3",
+   "reference": "Короче говоря, нам необходимо налаживать новые партнерства.",
+   "hypothesis": "Короче говоря, нам необходимо налаживать новые партнерства."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_24990849.mp3",
+   "reference": "Ты уверен?",
+   "hypothesis": "Ты уверен?"
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_24998489.mp3",
+   "reference": "Эти изменения учитывают междисциплинарный и многосекторальный характер вопросов, касающихся молодежи.",
+   "hypothesis": "Эти изменения учитывают между сетлинарные много секторальных рапсер вопросов, касающихся молодежи."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_25011415.mp3",
+   "reference": "Не поклонясь до земли, и грибов не поднимешь.",
+   "hypothesis": "Не поклоняясь до земли и грибов не подымешь."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_25381674.mp3",
+   "reference": "Жуняша тихонько ставила на окно зажженную курительную свечку, подложивши под нее грош.",
+   "hypothesis": "Жуняша тихонька ставила на окно зажонную курительную свечку, подваживший под нее грошь."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_25513971.mp3",
+   "reference": "Благодарю представителя Перу за его заявление.",
+   "hypothesis": "Будем дариться в виде линтпа, первого взаимого взаимления."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_25603349.mp3",
+   "reference": "В текущем году мы стали свидетелями масштабных изменений в регионе Ближнего Востока.",
+   "hypothesis": "В текущем году мы стали свидетельем масштабных лименей о районе ближнего сока."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_25649970.mp3",
+   "reference": "Государства и народы всего мира ждут от Ассамблеи действий по осуществлению Декларации.",
+   "hypothesis": "государственной народы все мира ждут от ассомблея действий по существенной декларации."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_25825166.mp3",
+   "reference": "Разрыв между бедными и богатыми все растет.",
+   "hypothesis": "разрыв между бедными и богатыми все растет."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_25829556.mp3",
+   "reference": "Да упокоится покойный президент с миром.",
+   "hypothesis": "Да, упокоится, покойный президент с миром."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_25936596.mp3",
+   "reference": "Я знаю, что такая же ситуация существует и в других странах.",
+   "hypothesis": "Я знаю, что такая же ситуация существует в других странах."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_26089668.mp3",
+   "reference": "У окна сидела старушка в телогрейке и с платком на голове.",
+   "hypothesis": "В окнасе делал старую скорте логрики из плотком на голове."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_26104035.mp3",
+   "reference": "Я поехала бы, если бы можно было достать ложу.",
+   "hypothesis": "Я поехала бы, если бы можно было достать ложу."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_26186799.mp3",
+   "reference": "Болгария — страна с гордой и неспокойной историей.",
+   "hypothesis": "Болгария страна с городой и беспокойной историей."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_26349978.mp3",
+   "reference": "За чаем продолжался тот же приятный, полный содержания разговор.",
+   "hypothesis": "Зачем продолжался тот же приятный полный содержание разговор?"
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_26569213.mp3",
+   "reference": "Эту практику необходимо объединить с проведением дальнейших неформальных консультаций после распространения проекта доклада.",
+   "hypothesis": "это практику необходимо объединить с проведением дальнейших неформальных консультаций, после распространения проекта доклада."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_26609175.mp3",
+   "reference": "Такие действия Израиля вновь показывают всему миру, что он не заинтересован в мире.",
+   "hypothesis": "Такие действия израиля вновь показывают всю миру, что он не заинтересован в мире."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_26613365.mp3",
+   "reference": "А теперь я приглашаю взять слово делегата Казахстана господина Мурата Нуртлеуова.",
+   "hypothesis": "А теперь я приглашаю здесь слово деликаток о завстанах господинам урата Нуртлеуо."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_26823344.mp3",
+   "reference": "Сегодня мы в оказались в опасном тупике.",
+   "hypothesis": "Сегодня мы оказались в опасном тупике."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_26839801.mp3",
+   "reference": "Прочие смутились и отбежали; я воспользовался этой минутою, пришпорил лошадь и поскакал.",
+   "hypothesis": "Впрочем, смутились и отбежали. Я воспользовался этой минутой, пришпорел лошадь и паскакал."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_26965953.mp3",
+   "reference": "Хотя мы сделали важные шаги к достижению этой цели, сохраняются значительные проблемы.",
+   "hypothesis": "Хотя мы сделали важный шикоттяжение этой цели, сохраняются значительные проблемы."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_26966923.mp3",
+   "reference": "Организация Объединенных Наций наделена уникальными полномочиями, позволяющими ей влиять на наше коллективное будущее.",
+   "hypothesis": "Организация объединённых нации на делина уникальными полномочиями, позволяющими ей влиять на наше коллективное будущее."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_27015554.mp3",
+   "reference": "Таким образом, ясно, что государствам-участникам нужно лучше координировать свои действия.",
+   "hypothesis": "Таким образом ясно, что государством участие, ко мне нужно лучше координируть свои действия."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_27151182.mp3",
+   "reference": "– Это что значит? – сказал, нахмурясь, Пугачев.",
+   "hypothesis": "Что это значит? Сказал на хмуре с пугачёв."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_27274365.mp3",
+   "reference": "Инстанс пользовательского приложения",
+   "hypothesis": "Инстонс пользовательского приложения."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_27567046.mp3",
+   "reference": "В этом месте я хотел бы сделать ряд кратких замечаний в своем национальном качестве.",
+   "hypothesis": "В этом месте я хотел бы сделать ряд кратких замечаний в своем национальном качестве."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_27858365.mp3",
+   "reference": "Литва считает, что необходимо твердо соблюдать единые стандарты ядерной безопасности.",
+   "hypothesis": "Литва считает, что необходимо твердостовлюдать единый стандарт и езорный безопасность."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_28305910.mp3",
+   "reference": "Ямщик ходил кругом, от нечего делать улаживая упряжь.",
+   "hypothesis": "Я мщик ходил кругом, отмечего делать улаживая упрежь."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_28432765.mp3",
+   "reference": "Возможность обслуживания инженерной инфраструктуры без перерыва работы дата-центра",
+   "hypothesis": "Возможность обслуживания инженерной фростуктуры без перерыва работает дату центра."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_28542782.mp3",
+   "reference": "Сокращение потребления соли — одна из наиболее экономически эффективных, осуществимых и доступного мер здравоохранения.",
+   "hypothesis": "сокращение потребления соля, одна из менее более экономической эффективных, а с участиемов доступного мер в травахараде."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_29804908.mp3",
+   "reference": "Если постараться, можно стать идеальным. Но что, если нет?",
+   "hypothesis": "Если посораться, можно с отизеально. Ну что, если нет?"
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_30274533.mp3",
+   "reference": "Я придвигаю к окну столик и сажусь за него.",
+   "hypothesis": "Я предвигаю как ностолик и сажусь за него."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_30274534.mp3",
+   "reference": "Я погиб, это ясно!",
+   "hypothesis": "Я погиб, это ясно."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_30278716.mp3",
+   "reference": "Лучше сядьте, а то вы можете упасть.",
+   "hypothesis": "Лучше сядьте, а то вы можете упасть."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_30520231.mp3",
+   "reference": "Так и было решено.",
+   "hypothesis": "Так и было решено."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_30560465.mp3",
+   "reference": "Вы меня хотите убить?",
+   "hypothesis": "Вы меня хотите убить?"
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_30641427.mp3",
+   "reference": "Художник и художницы расселись по своим местам и начали рисовать натурщицу.",
+   "hypothesis": "Художник и художницы расселись по своими стамами на себе сравить натурщицу."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_31251939.mp3",
+   "reference": "сделать",
+   "hypothesis": "сделать"
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_31361678.mp3",
+   "reference": "Весеннее солнце светит в окно, и я жмурюсь от его лучей.",
+   "hypothesis": "Весенье, солнце светит в окное, я ж мури с оттыволочей."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_31506076.mp3",
+   "reference": "Все члены мои затекли и плохо сгибаются.",
+   "hypothesis": "Все члены мои затепли и плохо сгибаются."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_32128736.mp3",
+   "reference": "Теперь каждый отвечает за самого себя.",
+   "hypothesis": "Теперь каждый отвечает за самого себя."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_32193863.mp3",
+   "reference": "Это ему наше поведение не нравится.",
+   "hypothesis": "Это ему, наше поведение не нравится."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_32428547.mp3",
+   "reference": "Может быть, действительно не Вы принесли этот злосчастный букет?",
+   "hypothesis": "Может быть действительно не выпринесли это злащастный букет."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_33076932.mp3",
+   "reference": "По первому зову — прохожих ссыпят на камень быков.",
+   "hypothesis": "По первому зову прохожих сыпят на камень быков."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_33118975.mp3",
+   "reference": "Молодая баба работала легко, весело и ловко.",
+   "hypothesis": "Молодая баба работала легко, весело и ловко."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_33216895.mp3",
+   "reference": "Невроз выступает из этого ряда.",
+   "hypothesis": "Не в роз выступает из этого ряда."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_34030873.mp3",
+   "reference": "Попалили денек-другой из ружей и думаем — старому нос утрем.",
+   "hypothesis": "попалили тенег другой из рожей и думаем, старым уносу пьем."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_34392639.mp3",
+   "reference": "Твоим рукам нужно отдохнуть.",
+   "hypothesis": "Твоим рукам нужно отдохнуть."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_34565102.mp3",
+   "reference": "Дурная голова ногам покоя не дает.",
+   "hypothesis": "Дурная голова, ногам покоя не дает."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_34969228.mp3",
+   "reference": "Левин, подойдя к барабану, отстранил Федора и сам взялся подавать.",
+   "hypothesis": "Левин, панелья и барабану отстраним фюдера и сам взялся подавать."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_35012922.mp3",
+   "reference": "И хуже всего то, что она уже... Надо же это всё как нарочно!",
+   "hypothesis": "Их уже всего в том, что она уже надо же, это все как нырочно."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_35323541.mp3",
+   "reference": "Мозги шлифуем рашпилем языка.",
+   "hypothesis": "мозги шли фоим рашпелем языка"
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_36208351.mp3",
+   "reference": "Под конец уже нельзя было делать вид, что опоздание жениха незаметно.",
+   "hypothesis": "Тот конец уже нельзя было делать вид, что опоздание жениха не заметно."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_36857172.mp3",
+   "reference": "И, решившись отказаться от приглашения Метрова, Левин в конце заседания подошел к нему.",
+   "hypothesis": "и решившись отказаться от приглашения метрова левен в конце заседания подошел к нему."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_37054223.mp3",
+   "reference": "Рецессионные тенденции в этих странах подрывают доверие к мировым финансовым рынкам и рынкам капитала.",
+   "hypothesis": "Странные и тенденции в этих странах подрывают двери с неверезнанцевым, камеринком капиталом."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_37157740.mp3",
+   "reference": "Тут вызвался он выучить меня играть на биллиарде.",
+   "hypothesis": "Тут вызвался он выучить меня и играть на бильярде."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_37420370.mp3",
+   "reference": "Его там просто нет.",
+   "hypothesis": "И вот он просто нет."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_37548531.mp3",
+   "reference": "Сегодня в двадцатый раз за свою историю Генеральная Ассамблея практически единодушно осудила блокаду.",
+   "hypothesis": "Сегодня, в двадцатый раз за свою историю, генеральная ассамбля практически едино душно осудела блокаду."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_37703710.mp3",
+   "reference": "Кроме того, были проведены два очень важных обзора.",
+   "hypothesis": "Кроме того, были проведены два очень важных обзора."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_38070688.mp3",
+   "reference": "Если президент не признает голосование собственного парламента, он уже не президент.",
+   "hypothesis": "Если президент не признает грустование собственного паралларента, он же не президент."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_38173980.mp3",
+   "reference": "Каждый день раскрывай эту тетрадку и вписывай сюда не менее пол страницы.",
+   "hypothesis": "Каждый день раскрывай эту тетрадку и вписывай сюда не менее пол страницы."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_38199413.mp3",
+   "reference": "дерево",
+   "hypothesis": "Дерево."
+  },
+  {
+   "model": "base",
+   "lang": "ru",
+   "file": "common_voice_ru_38654780.mp3",
+   "reference": "Все чаще звучат требования об изменении нашего образа жизни и работы.",
+   "hypothesis": "Все чаще звучит требования об изменении нашего образа жизни работы."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_1027817.mp3",
+   "reference": "Cheryl asked me about visiting the poetry slam with her tomorrow.",
+   "hypothesis": "Charles asked me about visiting the Portus Lab, who will tell tomorrow."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_138828.mp3",
+   "reference": "Even the guides spoke very little to one another.",
+   "hypothesis": "Either the guide spoke very little to one another"
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_149397.mp3",
+   "reference": "He was alarmed by what had happened.",
+   "hypothesis": "He was alarmed by what had happened."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_17285889.mp3",
+   "reference": "I suspect this may be someone new making themselves known.",
+   "hypothesis": "I suspect this may be someone new making themselves known."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_17365657.mp3",
+   "reference": "He kept driving at full speed, totally unfazed by the flap, flap, flap of the burst tyre.",
+   "hypothesis": "He can drive me into a hospital and is by the front line of the hospital."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_17390419.mp3",
+   "reference": "What is it you want?",
+   "hypothesis": "What is it you want?"
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_17911377.mp3",
+   "reference": "Whether and how to ethically kill lobsters is disputed.",
+   "hypothesis": "Whether and how to ethically kill lobsters is disputed."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_17912708.mp3",
+   "reference": "Fine soap saves tender skin.",
+   "hypothesis": "Fine soap saves tender skin."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_17923118.mp3",
+   "reference": "This section deals with the caveats of the proposed method.",
+   "hypothesis": "This section deals with the caveats of the proposed method."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_18057195.mp3",
+   "reference": "This obviously hurt the economy, as well as city income.",
+   "hypothesis": "It's obviously hurt the economy as well as the income."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_18142906.mp3",
+   "reference": "Look, you really need to sort yourself out.",
+   "hypothesis": "Look, you really need to sort this up all."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_182547.mp3",
+   "reference": "Tatarka is a rapper from Russia, she raps in tatar.",
+   "hypothesis": "Tatarka is a rapper from Russia, she raps in Tatar. Tatarka is a rapper from Russia, she raps in Tatar."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_18257271.mp3",
+   "reference": "The tracking reference did not work.",
+   "hypothesis": "The track and reference did not wait."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_18274308.mp3",
+   "reference": "The tenant always paid his rent on time.",
+   "hypothesis": "The tanner always pages run on time."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_1836386.mp3",
+   "reference": "Mount Everest is found on the international boarder between China and Nepal.",
+   "hypothesis": "Mount Everest is found and found on the international border between China and Nepal."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_18376722.mp3",
+   "reference": "When are we leaving for the party?",
+   "hypothesis": "When are we leading for the party?"
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_18383765.mp3",
+   "reference": "Scientists believe the Solar System formed around four point six billion years ago.",
+   "hypothesis": "Scientists believe the solar system formed around 4.6 billion years ago."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_18417577.mp3",
+   "reference": "I'm not sure I'd notice the difference.",
+   "hypothesis": "I'm not sure I'd notice a difference"
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_18477582.mp3",
+   "reference": "Yay! Sounds amazing!",
+   "hypothesis": "Yeah, sounds amazing"
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_18566320.mp3",
+   "reference": "Some towels were tumbled upon the floor beside the bath.",
+   "hypothesis": "Simple roads work by the front of the front side of the pipe."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_18630436.mp3",
+   "reference": "That cannot do.",
+   "hypothesis": "That cannot do"
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_18632379.mp3",
+   "reference": "The ice lolly melted in the sweltering heat.",
+   "hypothesis": "The ice slowly melted and the sweltering heat."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_18860699.mp3",
+   "reference": "Scared, the men flee the camp the next morning.",
+   "hypothesis": "Scared the men flee the camp the next morning."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_19046656.mp3",
+   "reference": "\"Slow Tango\" originally appeared in the Wim Wenders film \"Faraway, So Close!",
+   "hypothesis": "Slow Tango originally appeared in the Wim Wanderer's film, Farway, so close."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_19121021.mp3",
+   "reference": "The cellist, Martin McCarrick, later joined Therapy?",
+   "hypothesis": "The Chilest Martin McCartle created John McCartle."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_19493730.mp3",
+   "reference": "The Pine Hill Schools serve public school students in pre-kindergarten through twelfth grade.",
+   "hypothesis": "The Pine Hill School serves public school students in pre-intergaarden through 12th grade."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_19602152.mp3",
+   "reference": "The area was surrounded by a wooden fence, later replaced by a concrete wall.",
+   "hypothesis": "The area was surrounded by a wooden fence, later replaced by a concrete wall."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_19654651.mp3",
+   "reference": "The accident killed two people.",
+   "hypothesis": "The accident killed two people."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_19658862.mp3",
+   "reference": "All of this activity in Milwaukee was in no way unique.",
+   "hypothesis": "or of this activity in Milwaukee, was in Norway, America."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_19680579.mp3",
+   "reference": "It also inhabits clearings in mixed deciduous forests of oak and beech.",
+   "hypothesis": "It also inhabits clearing and mix deciduous forests of oak and beets."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_19706830.mp3",
+   "reference": "His job was to find the director and the other board members.",
+   "hypothesis": "His job was to find the director and the other board members."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_19711879.mp3",
+   "reference": "Teaching units at this University were originally called \"department\".",
+   "hypothesis": "Paging innards at this university were originally called the part mine."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_19731614.mp3",
+   "reference": "Following is a list of civil wars in ancient Rome.",
+   "hypothesis": "Following is the last civil war in ancient Rome."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_200844.mp3",
+   "reference": "Waste not, want not.",
+   "hypothesis": "Waste naught, want naught."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_20406860.mp3",
+   "reference": "Albert and Edmonton-Spruce Grove.",
+   "hypothesis": "Albert and Agmonton's Prius Groove."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_20548125.mp3",
+   "reference": "Bittner is currently endorsed by Pearl Drums and hardware.",
+   "hypothesis": "Bittner is printing doors by third drums and hardware."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_206927.mp3",
+   "reference": "I came over with Johnny.",
+   "hypothesis": "I came over with Johnny."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_207600.mp3",
+   "reference": "Instead of having to stop and start after every keyword or symbol.",
+   "hypothesis": "instead of having to stop and start at every keyword or symbol."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_20803752.mp3",
+   "reference": "A treatment used sometimes is endoscopic band ligation.",
+   "hypothesis": "a treatment used sometimes in aoscopic than litigation."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_214591.mp3",
+   "reference": "Two children are watching a giant bubble float through the air.",
+   "hypothesis": "two children are watching a giant bubble float through the air."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_215680.mp3",
+   "reference": "A little girl in a yellow shirt is leaning against a wall.",
+   "hypothesis": "Let me go and the yellow shirt is leaning against the wall."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_22915961.mp3",
+   "reference": "Due to her symbolization of compassion, in East Asia, Guanyin is associated with vegetarianism.",
+   "hypothesis": "Due to symbolization of compassion in East Asia, one in is associated with vegetarianism."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_23236060.mp3",
+   "reference": "It is not subject to losses created by market fluctuations.",
+   "hypothesis": "It is not subject to losses created by market fluctuations."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_23374679.mp3",
+   "reference": "They were filmed in black and white.",
+   "hypothesis": "They were filmed in black and white."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_23539856.mp3",
+   "reference": "A musician who was to become one of the label's best sellers was discovered.",
+   "hypothesis": "A musician who was the calm one of the label's best sellers was discovered."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_24494935.mp3",
+   "reference": "This is consistent with the different meanings of the word 'military'.",
+   "hypothesis": "This is consistent with the different meanings of the word military."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_24789454.mp3",
+   "reference": "Today the entire area is covered with housing.",
+   "hypothesis": "Today the entire area is covered with housing."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_25052659.mp3",
+   "reference": "For over one hundred years, Tunapuna has been a Carnival venue.",
+   "hypothesis": "For over 100 years, it's been almost been a calm round then."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_25134073.mp3",
+   "reference": "It funds the educational activities of the Fraternity.",
+   "hypothesis": "It funds the educational activities of the fraternity."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_25189876.mp3",
+   "reference": "Some can tolerate salt, fresh, and brackish water.",
+   "hypothesis": "Some cantoleric salt, fresh and the brackish water."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_25635320.mp3",
+   "reference": "Louis died of dysentery at the siege.",
+   "hypothesis": "Lewis died of dysentery at the siege."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_26410448.mp3",
+   "reference": "I can wait.",
+   "hypothesis": "I can wait."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_26550697.mp3",
+   "reference": "Only one \"O\" device may be worn per ribbon.",
+   "hypothesis": "Only one or the wise might be word, bad reward."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_26575216.mp3",
+   "reference": "The exhibitions were a huge success.",
+   "hypothesis": "The attributions were a huge success."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_26997425.mp3",
+   "reference": "He is a very prolific writer.",
+   "hypothesis": "I'll finish up now and put it in a sec or I'll go home."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_27312101.mp3",
+   "reference": "He received a cand.phil.",
+   "hypothesis": "You received a can of paper."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_27326873.mp3",
+   "reference": "Strip versions of The Persuaders!",
+   "hypothesis": "trip versions of the procedures."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_27734771.mp3",
+   "reference": "This may indicate subarachnoid hemorrhage or meningitis.",
+   "hypothesis": "This may indicate it's a rock-n-oiled hemorrhage of meningitis."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_28701012.mp3",
+   "reference": "The Peace Arch symbolizes a long history of peace between the two nations.",
+   "hypothesis": "The bees are symbolizes a long history of bees between their own nations."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_29053823.mp3",
+   "reference": "The Olympia exhibition hall is just over the western border in West Kensington.",
+   "hypothesis": "The Olympia adduition hall is just over the western border in Wisp Kinsinkan."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_29206065.mp3",
+   "reference": "All books written by Jude Watson.",
+   "hypothesis": "our books written by Tut Watson."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_30735068.mp3",
+   "reference": "His uncle Mike Shula was the former head coach at Alabama.",
+   "hypothesis": "Ethan Kerr-Mike Schuller was the former edge coach at Alabama."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_31143295.mp3",
+   "reference": "It will not have an orbiter.",
+   "hypothesis": "It will not have a orbiter."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_31649071.mp3",
+   "reference": "He is responsible for the administration and the operational control of the Jamaican military.",
+   "hypothesis": "Please responsible for the administration and the operational control of the Jamaican military."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_32097356.mp3",
+   "reference": "The wings are dark.",
+   "hypothesis": "The wings are dark"
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_32162974.mp3",
+   "reference": "Turkey and Samoa have friendly relations.",
+   "hypothesis": "Turkey and Samoa have friendly relations."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_32371168.mp3",
+   "reference": "The forest around the lake is mainly Southern Tropical dry Deciduous Forest.",
+   "hypothesis": "The forest around the lake is mainly southern tropical tridisidios forest."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_32641837.mp3",
+   "reference": "The bus was travelling between Masaka and Kampala.",
+   "hypothesis": "The bus was traveling between Misaka and Kampala."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_32643118.mp3",
+   "reference": "The treaty is silent on the Kingdom of Volterra and remains under Napoleonic control.",
+   "hypothesis": "the prettiest silent on the kingdom of Volterra and remains under Napoleonic control."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_32700766.mp3",
+   "reference": "Directors working with him offered character roles in serials.",
+   "hypothesis": "Directors working with him offered character roles in serials."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_32792232.mp3",
+   "reference": "Baidu Search is the most popular search engine in China.",
+   "hypothesis": "By do search is the most popular search engine in China."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_32803060.mp3",
+   "reference": "The following is the list of Leaders of the Opposition in the Assembly.",
+   "hypothesis": "The following is the list of leaders of the opposition in the Assembly."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_32814368.mp3",
+   "reference": "The colouring of this species is very remarkable.",
+   "hypothesis": "the coloring of the species is very remarkable."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_32886.mp3",
+   "reference": "We need grain to keep our mules healthy.",
+   "hypothesis": "We need grain to keep all mules healthy."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_35476564.mp3",
+   "reference": "Deir Alla was the first Bronze Age city excavated in Jordan.",
+   "hypothesis": "There Allah was the first bronze HCT excavated in Jordan."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_36313629.mp3",
+   "reference": "The subplot regarding the affectionate gorilla originally presented a female simian pursuing Costello.",
+   "hypothesis": "The subplot regarding the affectionate gorilla originally presented a female simian pursuing Costello."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_36399988.mp3",
+   "reference": "Despite this, the move was unpopular with many local residents.",
+   "hypothesis": "Despite this, the move was unpopular with many local residents."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_37014.mp3",
+   "reference": "Well, then, we've got a problem.",
+   "hypothesis": "Well then, we've got a problem."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_37416749.mp3",
+   "reference": "Currently, he lives in West Nyack, New York.",
+   "hypothesis": "Currently, he lives in West Nyak, New York."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_37423082.mp3",
+   "reference": "When I entered that quiet thoroughfare it seemed deserted.",
+   "hypothesis": "When I entered that quiet cafe, it seemed deserted."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_37651094.mp3",
+   "reference": "He was survived by his wife, Donna, and two daughters, Elizabeth and Marilyn.",
+   "hypothesis": "He was revived by his wife Donna and two daughters Silsitha and Marlin."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_37950203.mp3",
+   "reference": "Agro himself went on to host \"Agro's Cartoon Connection\" and \"The Super Sunday Show\".",
+   "hypothesis": "Agro himself went on to host Agro's cartoon connection and the Super Sunday show."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_38173488.mp3",
+   "reference": "Dewan Md.",
+   "hypothesis": ""
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_39570833.mp3",
+   "reference": "Bolt-on fender flares and a large rear spoiler have been added.",
+   "hypothesis": "Boulton Fender Flare is in a large rear spoiler, has been added."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_39575057.mp3",
+   "reference": "\"Artigliere\" has been placed in reserve.",
+   "hypothesis": "Artic clear has been replaced and served"
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_39604205.mp3",
+   "reference": "Fite has said that she found the character unappealing: I thought, 'A cat?",
+   "hypothesis": "Fight has said that she found the character unappealing. I thought a cat"
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_41883.mp3",
+   "reference": "Several people are hugging each other inside a bar",
+   "hypothesis": "several people are hugging each other inside the bar."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_502054.mp3",
+   "reference": "The group from Belgium plans to go hiking on Wednesday.",
+   "hypothesis": "The group from Belgium planned to go hiking on Wednesday."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_511126.mp3",
+   "reference": "Better abort it before you get tangled up!",
+   "hypothesis": "Better abort before you get handlebub."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_530337.mp3",
+   "reference": "\"It's a dream in the language of the world,\" she said.",
+   "hypothesis": "It's a dream in the language of the world. She said"
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_538427.mp3",
+   "reference": "I'm so hungry I could faint.",
+   "hypothesis": "I'm so hungry I could fate."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_622601.mp3",
+   "reference": "Three young adults sit on the roof of a building overlooking some hills and a tower",
+   "hypothesis": "Three unadulted sit on the roof of a building over elliptum hills and a tower."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_64022.mp3",
+   "reference": "One dog wades in the water while another dog is on land.",
+   "hypothesis": "One dog waits in the water while another dog is on the land."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_640424.mp3",
+   "reference": "There were really, I think, two or three hundred people elbowing one another.",
+   "hypothesis": "They were really, I think, two or three hundred people elbowing one other. They were really, I think, three hundred people elbowing one other."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_642929.mp3",
+   "reference": "Maybe the church, with the sycamore growing from within, had been haunted.",
+   "hypothesis": "Maybe the church with the sickle are growing from within have been haunted."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_676715.mp3",
+   "reference": "You have developed a serious case of pneumonia.",
+   "hypothesis": "You have developed a serious case of pneumonia."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_677893.mp3",
+   "reference": "A pox upon me for a clumsy thing.",
+   "hypothesis": "The puck's upon you for a clumsy thing."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_689489.mp3",
+   "reference": "A windsurfer speeds towards the beach.",
+   "hypothesis": "A wind surfer speeds towards the beach."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_71646.mp3",
+   "reference": "This was the strangest of all things that ever came to earth from outer space.",
+   "hypothesis": "This was the strongest of fourteen that ever came to her from whole to space."
+  },
+  {
+   "model": "base",
+   "lang": "en",
+   "file": "common_voice_en_75748.mp3",
+   "reference": "Henderson was taking it in.",
+   "hypothesis": "Henderson was taking it in."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_18852113.mp3",
+   "reference": "Ну, что же, нету этики, эстетики.",
+   "hypothesis": "Ну что же, не траятики, не траястятики"
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_18940138.mp3",
+   "reference": "Но если эта тупиковая ситуация будет сохраняться, нам не следует винить механизм.",
+   "hypothesis": "И если это по такому ситуации будет сохраняться, то не следует ведь механист."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_19059808.mp3",
+   "reference": "Следующий выступающий — представительница Новой Зеландии.",
+   "hypothesis": "в следующей выступающей представительнице новой Зеландии."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_19151461.mp3",
+   "reference": "Фактически многосторонний механизм разоружения испытывает серьезные трудности.",
+   "hypothesis": "Фактически, на листарании фонизм и разоружения спекывается егно-кробничный."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_19202510.mp3",
+   "reference": "Мы решительно осуждаем теракты в Кабуле, в результате которых погибло множество людей.",
+   "hypothesis": "Мы решительно осоздаем реакты в кабуле, в результате которых погибло множество людей."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_19499713.mp3",
+   "reference": "Как гласит священная библия, эти заповеди не претворяются в жизнь на небесах.",
+   "hypothesis": "Как гласит Священная Библия, эти заповеди не претворяются в жизнь на небесах."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_19504484.mp3",
+   "reference": "Раньше неинфекционные заболевания зачастую связывали с высоким уровнем экономического развития.",
+   "hypothesis": "Раньше неинфекционные заболевания зачастую связывали с высоким уровнем экономического развития."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_19534125.mp3",
+   "reference": "Вьетнам намерен оказывать поддержку работе Специальной рабочей группы в ходе шестьдесят шестой сессии.",
+   "hypothesis": "В Вьетнам нам на мере наказывают поддержку работе специальной рабочей группы в ходе 66 сессии."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_19590342.mp3",
+   "reference": "Нам нельзя их забывать.",
+   "hypothesis": "Нам нельзя их забывать"
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_19803113.mp3",
+   "reference": "Это наш мир, и он принадлежит всем нам.",
+   "hypothesis": "Это наш мир и он принадлежит всем нам."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_19803254.mp3",
+   "reference": "А что вы за народ?",
+   "hypothesis": "А что бы за народ?"
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_19945744.mp3",
+   "reference": "Нашему правительству удалось нормализовать отношения с двумя странами: Венесуэлой и Эквадором.",
+   "hypothesis": "Нашему правительству удалось нормализовать отношения с двумя странами Венесуэлами и Эквадором."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_19966388.mp3",
+   "reference": "Этот доклад является одним из важных документов, отражающих взаимодействие Совета и Ассамблеи.",
+   "hypothesis": "Этот доклад является одним из важных документов отражающих взаимодействие совета и ассамблей."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_20001461.mp3",
+   "reference": "Европейский союз будет оставаться наблюдателем в Генеральной Ассамблее.",
+   "hypothesis": "Европейский Союз будет оставаться наблюдателем в генеральной эсэмблее."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_20038143.mp3",
+   "reference": "Могу ли я считать, что Генеральная Ассамблея согласна с такой процедурой?",
+   "hypothesis": "Могу ли я считать, что генеральный ассамблей согласен с такой процедурой?"
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_20054525.mp3",
+   "reference": "Что касается восстановления и развития, ясно, что надо делать.",
+   "hypothesis": "Что касается восстановления и развития, ясно, что надо делать."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_20121924.mp3",
+   "reference": "Мы говорили о терроризме, войне, мире, изменении климата и нищете.",
+   "hypothesis": "Мы говорили о терроризме войне, мире, изменении климата и нищете."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_20142436.mp3",
+   "reference": "В последние недели и месяцы многие страны региона захлестывают волны массовых волнений и недовольства.",
+   "hypothesis": "Последние недели и месяцы многие страны региона захлёстывают волны массовых волнений и недовольства."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_20210850.mp3",
+   "reference": "Считаем, что пора предпринять дополнительные шаги, включая и отмену бесполетной зоны.",
+   "hypothesis": "Считаем, что пора предпринять дополнительные шаги, включая и отмена бесполётной зоны."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_20400280.mp3",
+   "reference": "Мы хотим предоставить всем и каждому больше возможностей для содействия формированию будущего нашей страны.",
+   "hypothesis": "Мы хотим предоставить всем каждому больше возможности для содействия формирования будущей нашей страны."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_20440047.mp3",
+   "reference": "Если мы и останемся в одном доме — мы чужие.",
+   "hypothesis": "Если мы останемся в одном доме, мы чужие."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_20634182.mp3",
+   "reference": "Правительствам и людям по всему миру приходится нелегко.",
+   "hypothesis": "Правительством и людям по всему миру приходится нелегко."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_20636296.mp3",
+   "reference": "Кроме того, во всех наших обсуждениях и форумах весьма быстро возрастает актуальность проблемы кибербезопасности.",
+   "hypothesis": "Кроме того, во всех наших обсуждениях и форумах весьма быстро возрастает актуальность проблемы кибербезопасности."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_20704548.mp3",
+   "reference": "Еще не вся территория страны освобождена.",
+   "hypothesis": "Ещё не вся территория страны освобождена."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_20842767.mp3",
+   "reference": "Мы должны предотвратить попадание оружия массового уничтожения в руки террористических групп.",
+   "hypothesis": "Мы должны предотвратить попадание оружия массового уничтожения в руки террористических групп."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_20898008.mp3",
+   "reference": "Без роста практически невозможно обеспечить долгосрочное развитие людского потенциала и социальное развитие.",
+   "hypothesis": "Без роста практически невозможно обеспечивать выгострочный развитие людской оптенциалы и социального развития."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_22716878.mp3",
+   "reference": "Население нуждается в доступе к здравоохранению, образованию, жилью, достойной работе и социальной защищенности.",
+   "hypothesis": "Масселение нуждается в доступе к здравоохранению, образованию, рюдеум, в достойной работе и социальной защищенности."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_22725894.mp3",
+   "reference": "Поддерживаем также создание пяти дополнительных непостоянных мест.",
+   "hypothesis": "Поддерживаем также создание 5 дополнительных непостоянных мест."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_22877809.mp3",
+   "reference": "На венок и на оркестр.",
+   "hypothesis": "На виног и на оркестр."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_22923095.mp3",
+   "reference": "Горница была большая, с голландскою печью и перегородкой.",
+   "hypothesis": "Горница была большая, с голландской печью и перегородкой."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_23114798.mp3",
+   "reference": "Господи, кого назначать, как не тебя?",
+   "hypothesis": "Господи, кого назначать, как не тебя?"
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_23233911.mp3",
+   "reference": "В обществе, где она жила, такие слова производили действие самой остроумной шутки.",
+   "hypothesis": "В обществе, где она жила, такие слова производили действия самой остроумной шутки."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_23757792.mp3",
+   "reference": "– Мы остались глаз на глаз.",
+   "hypothesis": "Мы остались глаз на глаз."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_23784812.mp3",
+   "reference": "А меня и во сне не проси: не поеду.",
+   "hypothesis": "А меня и вас не не проси, не поеду."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_24529765.mp3",
+   "reference": "Ты никогда и ни в чем не стеснял моей свободы.",
+   "hypothesis": "Ты никогда и ни в чем мне стеснял мои свободы."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_24583911.mp3",
+   "reference": "Составной частью общей борьбы с терроризмом является предотвращение незаконного оборота наркотиков.",
+   "hypothesis": "Составной частью общей борьбы с терроризмом является предвращение незаконного оборота наркотиков."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_24612895.mp3",
+   "reference": "Душевно рад и благодарен за доброе намерение посетить нас",
+   "hypothesis": "Душевно рад и благодарен за доброе намерение посетить нас."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_24822220.mp3",
+   "reference": "Короче говоря, нам необходимо налаживать новые партнерства.",
+   "hypothesis": "Короче говоря, нам необходимо налаживать новые партнерства."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_24990849.mp3",
+   "reference": "Ты уверен?",
+   "hypothesis": "Ты уверен?"
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_24998489.mp3",
+   "reference": "Эти изменения учитывают междисциплинарный и многосекторальный характер вопросов, касающихся молодежи.",
+   "hypothesis": "Эти изменения учитывают междудисциплинарные и многосекторальные характеры вопросов, касающихся молодежи."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_25011415.mp3",
+   "reference": "Не поклонясь до земли, и грибов не поднимешь.",
+   "hypothesis": "Не поклоняйся до земли и грибов не подымешь."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_25381674.mp3",
+   "reference": "Жуняша тихонько ставила на окно зажженную курительную свечку, подложивши под нее грош.",
+   "hypothesis": "Жуняша тихонько ставила на окно зажжённую курительную свечку, подложивший под неё грош."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_25513971.mp3",
+   "reference": "Благодарю представителя Перу за его заявление.",
+   "hypothesis": "Благодарю представителя по первому заявлению."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_25603349.mp3",
+   "reference": "В текущем году мы стали свидетелями масштабных изменений в регионе Ближнего Востока.",
+   "hypothesis": "В текущем году мы стали свидетелем масштабных применений в регионе Ближнего Восока."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_25649970.mp3",
+   "reference": "Государства и народы всего мира ждут от Ассамблеи действий по осуществлению Декларации.",
+   "hypothesis": "государства и народы всего мира ждут от осмблея и действий по существлению декларации."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_25825166.mp3",
+   "reference": "Разрыв между бедными и богатыми все растет.",
+   "hypothesis": "Разрыв между бедными и богатыми все растет."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_25829556.mp3",
+   "reference": "Да упокоится покойный президент с миром.",
+   "hypothesis": "Да, упокоится, покойный президент с миром."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_25936596.mp3",
+   "reference": "Я знаю, что такая же ситуация существует и в других странах.",
+   "hypothesis": "Я знаю, что такая же ситуация существует и в других странах."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_26089668.mp3",
+   "reference": "У окна сидела старушка в телогрейке и с платком на голове.",
+   "hypothesis": "У окна сидела старуйка в телогрейке и сплотком на голове."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_26104035.mp3",
+   "reference": "Я поехала бы, если бы можно было достать ложу.",
+   "hypothesis": "Я поехала бы, если бы можно было достать ложу."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_26186799.mp3",
+   "reference": "Болгария — страна с гордой и неспокойной историей.",
+   "hypothesis": "Болгария, страна с гордой и неспокойной историей."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_26349978.mp3",
+   "reference": "За чаем продолжался тот же приятный, полный содержания разговор.",
+   "hypothesis": "Зачаем продолжился тот же приятный полный содержание разговор."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_26569213.mp3",
+   "reference": "Эту практику необходимо объединить с проведением дальнейших неформальных консультаций после распространения проекта доклада.",
+   "hypothesis": "эту практику необходимо объединить с проведением дальнейших неформальных консультаций после распространения проекта доклада."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_26609175.mp3",
+   "reference": "Такие действия Израиля вновь показывают всему миру, что он не заинтересован в мире.",
+   "hypothesis": "Такие действия Израиля вновь показывают всему миру, что он не заинтересован в мире."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_26613365.mp3",
+   "reference": "А теперь я приглашаю взять слово делегата Казахстана господина Мурата Нуртлеуова.",
+   "hypothesis": "А теперь я приглашаю взять слово делегата Казахстана господина Мурата Нурт Лео."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_26823344.mp3",
+   "reference": "Сегодня мы в оказались в опасном тупике.",
+   "hypothesis": "Сегодня мы оказались в опасном тупике."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_26839801.mp3",
+   "reference": "Прочие смутились и отбежали; я воспользовался этой минутою, пришпорил лошадь и поскакал.",
+   "hypothesis": "Прочие смутились и отбежали. Я воспользовался этой минутой, пришпорил лошадь и поскакал."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_26965953.mp3",
+   "reference": "Хотя мы сделали важные шаги к достижению этой цели, сохраняются значительные проблемы.",
+   "hypothesis": "Хотя мы сделали важные шеи отстежения этой цели, сохраняются значительные проблемы."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_26966923.mp3",
+   "reference": "Организация Объединенных Наций наделена уникальными полномочиями, позволяющими ей влиять на наше коллективное будущее.",
+   "hypothesis": "Организация Объединённых Наций наделена уникальными полномочиями, позволяющими ей влиять на наше коллективное будущее."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_27015554.mp3",
+   "reference": "Таким образом, ясно, что государствам-участникам нужно лучше координировать свои действия.",
+   "hypothesis": "Таким образом, ясно, что к государственным участникам нужно лучше координировать свои действия."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_27151182.mp3",
+   "reference": "– Это что значит? – сказал, нахмурясь, Пугачев.",
+   "hypothesis": "Что это значит? – сказал нахмурясь Пугачев."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_27274365.mp3",
+   "reference": "Инстанс пользовательского приложения",
+   "hypothesis": "и instant-спользовательского приложения."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_27567046.mp3",
+   "reference": "В этом месте я хотел бы сделать ряд кратких замечаний в своем национальном качестве.",
+   "hypothesis": "В этом месте я хотел бы сделать ряд кратких замечаний в своем национальном качестве."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_27858365.mp3",
+   "reference": "Литва считает, что необходимо твердо соблюдать единые стандарты ядерной безопасности.",
+   "hypothesis": "Литва считает, что необходимо твердо соблюдать единые стандарты язрной безопасности."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_28305910.mp3",
+   "reference": "Ямщик ходил кругом, от нечего делать улаживая упряжь.",
+   "hypothesis": "Ямщик ходил кругом, от нечего делать улаживая упреж."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_28432765.mp3",
+   "reference": "Возможность обслуживания инженерной инфраструктуры без перерыва работы дата-центра",
+   "hypothesis": "Возможность обслуживания инженерной инфраструктуры без перерыва работы Дата центра."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_28542782.mp3",
+   "reference": "Сокращение потребления соли — одна из наиболее экономически эффективных, осуществимых и доступного мер здравоохранения.",
+   "hypothesis": "Сокращение потребления соли – одна из наиболее экономически эффективных осуществимых в доступном меронавтно-травоохранении."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_29804908.mp3",
+   "reference": "Если постараться, можно стать идеальным. Но что, если нет?",
+   "hypothesis": "Если посораться, можно сать идеально. Ну что, если нет?"
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_30274533.mp3",
+   "reference": "Я придвигаю к окну столик и сажусь за него.",
+   "hypothesis": "Я придвигаю к окну столик и сажусь за него."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_30274534.mp3",
+   "reference": "Я погиб, это ясно!",
+   "hypothesis": "Я погиб, это ясно."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_30278716.mp3",
+   "reference": "Лучше сядьте, а то вы можете упасть.",
+   "hypothesis": "Лучше сядьте, а то вы можете упасть."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_30520231.mp3",
+   "reference": "Так и было решено.",
+   "hypothesis": "Так и было решено."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_30560465.mp3",
+   "reference": "Вы меня хотите убить?",
+   "hypothesis": "Вы меня хотите убить?"
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_30641427.mp3",
+   "reference": "Художник и художницы расселись по своим местам и начали рисовать натурщицу.",
+   "hypothesis": "Художники и художницы рассеялись по своим местам и начали соревновать на Турчество."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_31251939.mp3",
+   "reference": "сделать",
+   "hypothesis": "Сделать"
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_31361678.mp3",
+   "reference": "Весеннее солнце светит в окно, и я жмурюсь от его лучей.",
+   "hypothesis": "Весение солнце светит в окно и я жмурюсь от его лучей."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_31506076.mp3",
+   "reference": "Все члены мои затекли и плохо сгибаются.",
+   "hypothesis": "Все члены мои затекли и плохо сгибаются."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_32128736.mp3",
+   "reference": "Теперь каждый отвечает за самого себя.",
+   "hypothesis": "Теперь каждый отвечает за самого себя."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_32193863.mp3",
+   "reference": "Это ему наше поведение не нравится.",
+   "hypothesis": "Это ему наше повезение не нравится."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_32428547.mp3",
+   "reference": "Может быть, действительно не Вы принесли этот злосчастный букет?",
+   "hypothesis": "Может быть действительно не вы принесли это злосчастный букет?"
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_33076932.mp3",
+   "reference": "По первому зову — прохожих ссыпят на камень быков.",
+   "hypothesis": "По первому зову прохожих сыпят на камень быков."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_33118975.mp3",
+   "reference": "Молодая баба работала легко, весело и ловко.",
+   "hypothesis": "Молодая баба работала легко, весело и ловко."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_33216895.mp3",
+   "reference": "Невроз выступает из этого ряда.",
+   "hypothesis": "Невроз выступает из этого ряда."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_34030873.mp3",
+   "reference": "Попалили денек-другой из ружей и думаем — старому нос утрем.",
+   "hypothesis": "Попалили денёк другой из ружей и думаем, старому носу трём."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_34392639.mp3",
+   "reference": "Твоим рукам нужно отдохнуть.",
+   "hypothesis": "Боим рукам нужно отдохнуть."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_34565102.mp3",
+   "reference": "Дурная голова ногам покоя не дает.",
+   "hypothesis": "Дурная голова, ногам покоя не дает."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_34969228.mp3",
+   "reference": "Левин, подойдя к барабану, отстранил Федора и сам взялся подавать.",
+   "hypothesis": "Левин подойдя к барабану, отстранил Фёдора и сам взялся подавать."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_35012922.mp3",
+   "reference": "И хуже всего то, что она уже... Надо же это всё как нарочно!",
+   "hypothesis": "И хуже всего то, что она уже надо же, это все как нарочно."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_35323541.mp3",
+   "reference": "Мозги шлифуем рашпилем языка.",
+   "hypothesis": "Мозги шлифуем рашпелем языка."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_36208351.mp3",
+   "reference": "Под конец уже нельзя было делать вид, что опоздание жениха незаметно.",
+   "hypothesis": "Под конец уже нельзя было делать вид, что опоздание жениха незаметно."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_36857172.mp3",
+   "reference": "И, решившись отказаться от приглашения Метрова, Левин в конце заседания подошел к нему.",
+   "hypothesis": "и решившись отказаться от приглашения метрового, левен в конце заседания подошел к нему."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_37054223.mp3",
+   "reference": "Рецессионные тенденции в этих странах подрывают доверие к мировым финансовым рынкам и рынкам капитала.",
+   "hypothesis": "Сценарий тенденции в этих странах подрывают доверие к неравистианцам рынкам и рынкам капитала."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_37157740.mp3",
+   "reference": "Тут вызвался он выучить меня играть на биллиарде.",
+   "hypothesis": "Тут вызвался он выучить меня и играть на бильярде."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_37420370.mp3",
+   "reference": "Его там просто нет.",
+   "hypothesis": "И вот он просто нет."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_37548531.mp3",
+   "reference": "Сегодня в двадцатый раз за свою историю Генеральная Ассамблея практически единодушно осудила блокаду.",
+   "hypothesis": "Сегодня, в двадцатый раз за свою историю, генеральное ассамблео практически единодушно осудило блокаду."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_37703710.mp3",
+   "reference": "Кроме того, были проведены два очень важных обзора.",
+   "hypothesis": "Кроме того, были проведены два очень важных обзора."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_38070688.mp3",
+   "reference": "Если президент не признает голосование собственного парламента, он уже не президент.",
+   "hypothesis": "Если президент не признает голосование собственного парламента, он же не президент."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_38173980.mp3",
+   "reference": "Каждый день раскрывай эту тетрадку и вписывай сюда не менее пол страницы.",
+   "hypothesis": "Каждый день раскрывай эту тетрадку и вписывай сюда не менее пол страницы."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_38199413.mp3",
+   "reference": "дерево",
+   "hypothesis": "Дерево."
+  },
+  {
+   "model": "small",
+   "lang": "ru",
+   "file": "common_voice_ru_38654780.mp3",
+   "reference": "Все чаще звучат требования об изменении нашего образа жизни и работы.",
+   "hypothesis": "Сейчас звучат требования об изменении нашего образа жизни и работы."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_1027817.mp3",
+   "reference": "Cheryl asked me about visiting the poetry slam with her tomorrow.",
+   "hypothesis": "Cheryl asked me about visiting the purchase land, we'll tell you tomorrow."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_138828.mp3",
+   "reference": "Even the guides spoke very little to one another.",
+   "hypothesis": "Even the guides spoke very little to one another."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_149397.mp3",
+   "reference": "He was alarmed by what had happened.",
+   "hypothesis": "He was alarmed by what had happened."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_17285889.mp3",
+   "reference": "I suspect this may be someone new making themselves known.",
+   "hypothesis": "I suspect this may be someone new making themselves known."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_17365657.mp3",
+   "reference": "He kept driving at full speed, totally unfazed by the flap, flap, flap of the burst tyre.",
+   "hypothesis": "He can drive in and transmit to the Italian face by the fact that I'm not a businessman."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_17390419.mp3",
+   "reference": "What is it you want?",
+   "hypothesis": "What is it you want?"
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_17911377.mp3",
+   "reference": "Whether and how to ethically kill lobsters is disputed.",
+   "hypothesis": "Weather and how to ethically kill lobsters is disputed."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_17912708.mp3",
+   "reference": "Fine soap saves tender skin.",
+   "hypothesis": "Fine soap saves tender skin"
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_17923118.mp3",
+   "reference": "This section deals with the caveats of the proposed method.",
+   "hypothesis": "This section deals with the caveats of the proposed method."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_18057195.mp3",
+   "reference": "This obviously hurt the economy, as well as city income.",
+   "hypothesis": "This obviously hurt the economy as well as city income."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_18142906.mp3",
+   "reference": "Look, you really need to sort yourself out.",
+   "hypothesis": "Lucky you really need to sort yourself out."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_182547.mp3",
+   "reference": "Tatarka is a rapper from Russia, she raps in tatar.",
+   "hypothesis": "Tatarka is a rapper from Russia, she raps in Tatar."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_18257271.mp3",
+   "reference": "The tracking reference did not work.",
+   "hypothesis": "The tracker reference did not work."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_18274308.mp3",
+   "reference": "The tenant always paid his rent on time.",
+   "hypothesis": "The tanner always paid his rent on time"
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_1836386.mp3",
+   "reference": "Mount Everest is found on the international boarder between China and Nepal.",
+   "hypothesis": "Mount Everest is found in the international border between China and Nepal."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_18376722.mp3",
+   "reference": "When are we leaving for the party?",
+   "hypothesis": "When are we leaving for the party?"
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_18383765.mp3",
+   "reference": "Scientists believe the Solar System formed around four point six billion years ago.",
+   "hypothesis": "Scientists believe the solar system formed around 4.6 billion years ago."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_18417577.mp3",
+   "reference": "I'm not sure I'd notice the difference.",
+   "hypothesis": "I'm not sure I'd notice a difference."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_18477582.mp3",
+   "reference": "Yay! Sounds amazing!",
+   "hypothesis": "Yeah, it sounds amazing"
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_18566320.mp3",
+   "reference": "Some towels were tumbled upon the floor beside the bath.",
+   "hypothesis": "sample rates were tripled upon the fourth side of the path."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_18630436.mp3",
+   "reference": "That cannot do.",
+   "hypothesis": "that cannot do."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_18632379.mp3",
+   "reference": "The ice lolly melted in the sweltering heat.",
+   "hypothesis": "The ice lolly melted in the sweltering heat."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_18860699.mp3",
+   "reference": "Scared, the men flee the camp the next morning.",
+   "hypothesis": "Scared the men flee the camp the next morning."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_19046656.mp3",
+   "reference": "\"Slow Tango\" originally appeared in the Wim Wenders film \"Faraway, So Close!",
+   "hypothesis": "Slow Tango originally appeared in the Wim Wenders film Far Away, so close."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_19121021.mp3",
+   "reference": "The cellist, Martin McCarrick, later joined Therapy?",
+   "hypothesis": "The chalice, the Martin McCalloch, Lady John DeCarrifee."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_19493730.mp3",
+   "reference": "The Pine Hill Schools serve public school students in pre-kindergarten through twelfth grade.",
+   "hypothesis": "The Pine Hill School serves public school students in pre-kindergarten through 12th grade."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_19602152.mp3",
+   "reference": "The area was surrounded by a wooden fence, later replaced by a concrete wall.",
+   "hypothesis": "The area was surrounded by a wooden fence, later replaced by a concrete wall."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_19654651.mp3",
+   "reference": "The accident killed two people.",
+   "hypothesis": "The accident killed two people."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_19658862.mp3",
+   "reference": "All of this activity in Milwaukee was in no way unique.",
+   "hypothesis": "All of this activity in Milwaukee was in Norway unique."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_19680579.mp3",
+   "reference": "It also inhabits clearings in mixed deciduous forests of oak and beech.",
+   "hypothesis": "It also inhabits clearing and mixed deciduous forests of oak and beets."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_19706830.mp3",
+   "reference": "His job was to find the director and the other board members.",
+   "hypothesis": "His job was to find the director and the other board members."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_19711879.mp3",
+   "reference": "Teaching units at this University were originally called \"department\".",
+   "hypothesis": "Teaching units at this university were originally called department."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_19731614.mp3",
+   "reference": "Following is a list of civil wars in ancient Rome.",
+   "hypothesis": "Following is Allah, civil was an ancient Rome."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_200844.mp3",
+   "reference": "Waste not, want not.",
+   "hypothesis": "Waste not want not"
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_20406860.mp3",
+   "reference": "Albert and Edmonton-Spruce Grove.",
+   "hypothesis": "Albert and Edmonton's presgrove."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_20548125.mp3",
+   "reference": "Bittner is currently endorsed by Pearl Drums and hardware.",
+   "hypothesis": "Bittner is currently in George's life for drums and hardware near my school."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_206927.mp3",
+   "reference": "I came over with Johnny.",
+   "hypothesis": "I came over with Johnny."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_207600.mp3",
+   "reference": "Instead of having to stop and start after every keyword or symbol.",
+   "hypothesis": "instead of having to stop and start at every keyword or symbol."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_20803752.mp3",
+   "reference": "A treatment used sometimes is endoscopic band ligation.",
+   "hypothesis": "A treatment used sometimes in endoscopic band-band litigation."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_214591.mp3",
+   "reference": "Two children are watching a giant bubble float through the air.",
+   "hypothesis": "Two children are watching a giant bubble float through the air."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_215680.mp3",
+   "reference": "A little girl in a yellow shirt is leaning against a wall.",
+   "hypothesis": "Little girl and a yellow shirt is leaning against the wall."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_22915961.mp3",
+   "reference": "Due to her symbolization of compassion, in East Asia, Guanyin is associated with vegetarianism.",
+   "hypothesis": "Due to her symbolisation of compassion in East Asia, Guanyin is associated with vegetarianism."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_23236060.mp3",
+   "reference": "It is not subject to losses created by market fluctuations.",
+   "hypothesis": "It is not subject to losses created by market fluctuations."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_23374679.mp3",
+   "reference": "They were filmed in black and white.",
+   "hypothesis": "They were filmed in black and white."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_23539856.mp3",
+   "reference": "A musician who was to become one of the label's best sellers was discovered.",
+   "hypothesis": "A musician who was a calm one of the labors best sellers was discovered."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_24494935.mp3",
+   "reference": "This is consistent with the different meanings of the word 'military'.",
+   "hypothesis": "This is consistent with the different meanings of the world military."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_24789454.mp3",
+   "reference": "Today the entire area is covered with housing.",
+   "hypothesis": "Today the entire area is covered with housing."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_25052659.mp3",
+   "reference": "For over one hundred years, Tunapuna has been a Carnival venue.",
+   "hypothesis": "for over one hundred years, during the Puma has been a carnal vent."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_25134073.mp3",
+   "reference": "It funds the educational activities of the Fraternity.",
+   "hypothesis": "It funds the educational activities of the fraternity."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_25189876.mp3",
+   "reference": "Some can tolerate salt, fresh, and brackish water.",
+   "hypothesis": "some cantaloupe salt fresh in the brakish water"
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_25635320.mp3",
+   "reference": "Louis died of dysentery at the siege.",
+   "hypothesis": "Lewis died of dysentery at the siege."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_26410448.mp3",
+   "reference": "I can wait.",
+   "hypothesis": "I can wait"
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_26550697.mp3",
+   "reference": "Only one \"O\" device may be worn per ribbon.",
+   "hypothesis": "Only one or device might be worth bad reward."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_26575216.mp3",
+   "reference": "The exhibitions were a huge success.",
+   "hypothesis": "The exhibitions were a huge success."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_26997425.mp3",
+   "reference": "He is a very prolific writer.",
+   "hypothesis": "You piece of really poor music quality."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_27312101.mp3",
+   "reference": "He received a cand.phil.",
+   "hypothesis": "You received a canfield."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_27326873.mp3",
+   "reference": "Strip versions of The Persuaders!",
+   "hypothesis": "trip versions of the procedures."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_27734771.mp3",
+   "reference": "This may indicate subarachnoid hemorrhage or meningitis.",
+   "hypothesis": "This may indicate the rock-node hemorrhage of meningitis."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_28701012.mp3",
+   "reference": "The Peace Arch symbolizes a long history of peace between the two nations.",
+   "hypothesis": "the peace arch symbolizes a long history of peace between the two nations."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_29053823.mp3",
+   "reference": "The Olympia exhibition hall is just over the western border in West Kensington.",
+   "hypothesis": "The Olympia Exhibition Hall is just over the western border in Wisp, Kensington."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_29206065.mp3",
+   "reference": "All books written by Jude Watson.",
+   "hypothesis": "or books written by Trude Watson."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_30735068.mp3",
+   "reference": "His uncle Mike Shula was the former head coach at Alabama.",
+   "hypothesis": "Ezenkel Maikshula was the former age coach at Alabama."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_31143295.mp3",
+   "reference": "It will not have an orbiter.",
+   "hypothesis": "it will not have a orbiter."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_31649071.mp3",
+   "reference": "He is responsible for the administration and the operational control of the Jamaican military.",
+   "hypothesis": "He is responsible for the administration and the operational control of the Jamaican military."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_32097356.mp3",
+   "reference": "The wings are dark.",
+   "hypothesis": "The wings are dark"
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_32162974.mp3",
+   "reference": "Turkey and Samoa have friendly relations.",
+   "hypothesis": "Turkey and Samoa have friendly relations."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_32371168.mp3",
+   "reference": "The forest around the lake is mainly Southern Tropical dry Deciduous Forest.",
+   "hypothesis": "The forest around the lake is mainly Southern Tropical Tidus Idios Forest."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_32641837.mp3",
+   "reference": "The bus was travelling between Masaka and Kampala.",
+   "hypothesis": "The bus was traveling between Masaka and Kampala."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_32643118.mp3",
+   "reference": "The treaty is silent on the Kingdom of Volterra and remains under Napoleonic control.",
+   "hypothesis": "The treaty is silent on the kingdom of Valterra and remains under Napoleonic control."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_32700766.mp3",
+   "reference": "Directors working with him offered character roles in serials.",
+   "hypothesis": "Directors working with him offered character roles in serials."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_32792232.mp3",
+   "reference": "Baidu Search is the most popular search engine in China.",
+   "hypothesis": "Baidu Search is the most popular search engine in China."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_32803060.mp3",
+   "reference": "The following is the list of Leaders of the Opposition in the Assembly.",
+   "hypothesis": "The following is the list of leaders of the opposition in the assembly."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_32814368.mp3",
+   "reference": "The colouring of this species is very remarkable.",
+   "hypothesis": "the colouring of this species is very remarkable."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_32886.mp3",
+   "reference": "We need grain to keep our mules healthy.",
+   "hypothesis": "We need grain to keep our meals healthy."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_35476564.mp3",
+   "reference": "Deir Alla was the first Bronze Age city excavated in Jordan.",
+   "hypothesis": "There Allah was the first bronze age city excavated in Jordan."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_36313629.mp3",
+   "reference": "The subplot regarding the affectionate gorilla originally presented a female simian pursuing Costello.",
+   "hypothesis": "The subplot regarding the affectionate gorilla originally presented a female simian pursuing Costello"
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_36399988.mp3",
+   "reference": "Despite this, the move was unpopular with many local residents.",
+   "hypothesis": "Despite this, the move was unpopular with many local residents."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_37014.mp3",
+   "reference": "Well, then, we've got a problem.",
+   "hypothesis": "Well then, we've got a problem."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_37416749.mp3",
+   "reference": "Currently, he lives in West Nyack, New York.",
+   "hypothesis": "Currently, he lives in Westniac, New York."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_37423082.mp3",
+   "reference": "When I entered that quiet thoroughfare it seemed deserted.",
+   "hypothesis": "When I entered that quiet tough where it seemed deceptive"
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_37651094.mp3",
+   "reference": "He was survived by his wife, Donna, and two daughters, Elizabeth and Marilyn.",
+   "hypothesis": "He was survived by his wife, Donna, and two daughters, Sylvester and Marilyn."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_37950203.mp3",
+   "reference": "Agro himself went on to host \"Agro's Cartoon Connection\" and \"The Super Sunday Show\".",
+   "hypothesis": "Agro himself went on to host Agro's Cartoon Connection and The Super Sunday Show."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_38173488.mp3",
+   "reference": "Dewan Md.",
+   "hypothesis": ""
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_39570833.mp3",
+   "reference": "Bolt-on fender flares and a large rear spoiler have been added.",
+   "hypothesis": "Bolton fender flares in a large rear spoiler have been added."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_39575057.mp3",
+   "reference": "\"Artigliere\" has been placed in reserve.",
+   "hypothesis": "Arctic Lear has been replaced in reserve"
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_39604205.mp3",
+   "reference": "Fite has said that she found the character unappealing: I thought, 'A cat?",
+   "hypothesis": "Light has said that she found the character unappealing. I thought a cat"
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_41883.mp3",
+   "reference": "Several people are hugging each other inside a bar",
+   "hypothesis": "several people are hugging each other inside the bar"
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_502054.mp3",
+   "reference": "The group from Belgium plans to go hiking on Wednesday.",
+   "hypothesis": "The group from Belgium plans to go hiking on Wednesday."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_511126.mp3",
+   "reference": "Better abort it before you get tangled up!",
+   "hypothesis": "Better abort it before you get tangled up."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_530337.mp3",
+   "reference": "\"It's a dream in the language of the world,\" she said.",
+   "hypothesis": "It's a dream in the language of the world she said"
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_538427.mp3",
+   "reference": "I'm so hungry I could faint.",
+   "hypothesis": "I'm so hungry I could faint."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_622601.mp3",
+   "reference": "Three young adults sit on the roof of a building overlooking some hills and a tower",
+   "hypothesis": "Three young adults sit on the roof of a building overlooking hills and a tower"
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_64022.mp3",
+   "reference": "One dog wades in the water while another dog is on land.",
+   "hypothesis": "One dog waits in the water while another dog is on land."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_640424.mp3",
+   "reference": "There were really, I think, two or three hundred people elbowing one another.",
+   "hypothesis": "They were really, I think, two or three hundred people elbowing one another."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_642929.mp3",
+   "reference": "Maybe the church, with the sycamore growing from within, had been haunted.",
+   "hypothesis": "Maybe the church with the sycamore growing from within had been haunted."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_676715.mp3",
+   "reference": "You have developed a serious case of pneumonia.",
+   "hypothesis": "you have developed a serious case of pneumonia."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_677893.mp3",
+   "reference": "A pox upon me for a clumsy thing.",
+   "hypothesis": "The park's upon you for a clumsy thing."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_689489.mp3",
+   "reference": "A windsurfer speeds towards the beach.",
+   "hypothesis": "A wind surfer speeds towards the beach."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_71646.mp3",
+   "reference": "This was the strangest of all things that ever came to earth from outer space.",
+   "hypothesis": "This was the strangest thought-forcing that ever came to her from outer space."
+  },
+  {
+   "model": "small",
+   "lang": "en",
+   "file": "common_voice_en_75748.mp3",
+   "reference": "Henderson was taking it in.",
+   "hypothesis": "Henderson was taking it in."
+  }
+ ]
+}

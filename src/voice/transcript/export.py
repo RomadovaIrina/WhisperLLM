@@ -1,5 +1,3 @@
-"""Экспорт транскрипта в SRT / VTT / Markdown / TXT через шаблоны Jinja2."""
-
 from jinja2 import Environment, PackageLoader
 
 from voice.transcript.models import Segment

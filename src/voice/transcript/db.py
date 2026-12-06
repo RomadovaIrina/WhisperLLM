@@ -1,5 +1,3 @@
-"""Хранение транскриптов в SQLite и полнотекстовый поиск по ним (FTS5)."""
-
 import sqlite3
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -18,7 +16,8 @@ CREATE TABLE IF NOT EXISTS segments (
     transcript_id INTEGER NOT NULL REFERENCES transcripts(id) ON DELETE CASCADE,
     start_sec REAL NOT NULL,
     end_sec REAL NOT NULL,
-    text TEXT NOT NULL
+    text TEXT NOT NULL,
+    speaker TEXT NOT NULL DEFAULT ''
 );
 CREATE INDEX IF NOT EXISTS segments_by_transcript ON segments(transcript_id, start_sec);
 -- полнотекстовый индекс; rowid совпадает с segments.id
@@ -31,17 +30,20 @@ def connect(path: Path | str) -> sqlite3.Connection:
     if str(path) != ":memory:":
         Path(path).parent.mkdir(parents=True, exist_ok=True)
     # FastAPI открывает соединение (зависимость) в одном потоке, а обработчик и закрытие
-    # выполняет в других. Соединение всё равно у каждого запроса своё и используется
-    # по очереди, поэтому проверку «только в своём потоке» выключаем.
+    # выполняет в других. Соединение все равно у каждого запроса свое и используется
+    # по очереди, поэтому проверку «только в своем потоке» выключаем.
     conn = sqlite3.connect(path, check_same_thread=False)
     conn.execute("PRAGMA foreign_keys = ON")
     conn.executescript(SCHEMA)
+    # Добавляем speaker в базы, созданные до диаризации.
+    columns = {row[1] for row in conn.execute("PRAGMA table_info(segments)")}
+    if "speaker" not in columns:
+        conn.execute("ALTER TABLE segments ADD COLUMN speaker TEXT NOT NULL DEFAULT ''")
     return conn
 
 
 def save_transcript(conn: sqlite3.Connection, filename: str, segments: list[Segment]) -> int:
-    """Сохранить транскрипт, вернуть его id."""
-    with conn:  # одна транзакция: либо всё сохранится, либо ничего
+    with conn:  # одна транзакция: либо все сохранится, либо ничего
         cur = conn.execute(
             "INSERT INTO transcripts (filename, created_at) VALUES (?, ?)",
             (filename, datetime.now(UTC).isoformat()),
@@ -50,9 +52,9 @@ def save_transcript(conn: sqlite3.Connection, filename: str, segments: list[Segm
         assert transcript_id is not None
         for seg in segments:
             cur = conn.execute(
-                "INSERT INTO segments (transcript_id, start_sec, end_sec, text) "
-                "VALUES (?, ?, ?, ?)",
-                (transcript_id, seg.start, seg.end, seg.text),
+                "INSERT INTO segments (transcript_id, start_sec, end_sec, text, speaker) "
+                "VALUES (?, ?, ?, ?, ?)",
+                (transcript_id, seg.start, seg.end, seg.text, seg.speaker),
             )
             conn.execute(
                 "INSERT INTO segments_fts (rowid, text) VALUES (?, ?)", (cur.lastrowid, seg.text)
@@ -87,10 +89,11 @@ def list_transcripts(conn: sqlite3.Connection) -> list[TranscriptInfo]:
 
 def get_segments(conn: sqlite3.Connection, transcript_id: int) -> list[Segment]:
     rows = conn.execute(
-        "SELECT start_sec, end_sec, text FROM segments WHERE transcript_id = ? ORDER BY start_sec",
+        "SELECT start_sec, end_sec, text, speaker FROM segments "
+        "WHERE transcript_id = ? ORDER BY start_sec",
         (transcript_id,),
     ).fetchall()
-    return [Segment(start=r[0], end=r[1], text=r[2]) for r in rows]
+    return [Segment(*r) for r in rows]
 
 
 def to_fts_query(text: str) -> str:

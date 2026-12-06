@@ -1,6 +1,6 @@
 WEBVTT
 
 {% for s in segments %}{{ s.start|vtt_time }} --> {{ s.end|vtt_time }}
-{{ s.text }}
+{% if s.speaker %}<v {{ s.speaker }}>{% endif %}{{ s.text }}
 
 {% endfor %}

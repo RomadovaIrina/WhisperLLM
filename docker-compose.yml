@@ -6,6 +6,10 @@
 #
 # Модель LLM меняется переменной окружения или строкой в .env рядом с этим файлом:
 #   VOICE_LLM_MODEL=qwen2.5:3b docker compose up -d
+#
+# Диаризация (кто говорит): образ с pyannote и токен Hugging Face с доступом к модели
+# (HF_TOKEN берется только из окружения):
+#   VOICE_DOCKER_EXTRAS="--extra diarize" VOICE_DIARIZE=true docker compose up -d --build
 
 services:
   ollama:
@@ -32,7 +36,10 @@ services:
     restart: "no"
 
   app:
-    build: .
+    build:
+      context: .
+      args:
+        EXTRAS: ${VOICE_DOCKER_EXTRAS:-}
     image: ghcr.io/romadovairina/whisperllm:latest
     ports:
       # только с этого компьютера: у API нет авторизации. Открыть в сеть — убрать «127.0.0.1:»
@@ -42,6 +49,8 @@ services:
       VOICE_LLM_MODEL: ${VOICE_LLM_MODEL:-qwen2.5:1.5b}
       VOICE_WHISPER_MODEL: ${VOICE_WHISPER_MODEL:-base}
       VOICE_TRANSCRIBE_WORKERS: ${VOICE_TRANSCRIBE_WORKERS:-1}
+      VOICE_DIARIZE: ${VOICE_DIARIZE:-false}
+      HF_TOKEN: ${HF_TOKEN:-}
       VOICE_LOG_LEVEL: ${VOICE_LOG_LEVEL:-INFO}
     volumes:
       - voice-data:/data

@@ -2,7 +2,6 @@
 name = "whisperllm"
 version = "0.1.0"
 description = "Голосовой ассистент: транскрипция аудио (faster-whisper) и ответы на вопросы по транскрипту (LLM)"
-readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "faster-whisper>=1.1",
@@ -12,7 +11,7 @@ dependencies = [
     "pydantic-settings>=2.6",
     # openai 2+ работает на httpx2, а respx (моки в тестах) умеет подменять только httpx
     "openai>=1.50,<2",
-    # эмбеддинги multilingual-e5-small (ONNX); всё это уже приходит с faster-whisper,
+    # эмбеддинги multilingual-e5-small (ONNX); все это уже приходит с faster-whisper,
     # здесь перечислено явно, потому что код импортирует эти пакеты напрямую
     "onnxruntime>=1.17",
     "tokenizers>=0.15",
@@ -23,6 +22,10 @@ dependencies = [
     "python-multipart>=0.0.12",
     "gradio>=5.0",
 ]
+
+[project.optional-dependencies]
+# кто говорит (VOICE_DIARIZE=true): uv sync --extra diarize. Ставит torch (только CPU, см. ниже)
+diarize = ["pyannote.audio>=4.2", "torch>=2.8", "torchaudio>=2.8"]
 
 [project.scripts]
 voice = "voice.cli:main"
@@ -47,6 +50,16 @@ build-backend = "uv_build"
 [tool.uv.build-backend]
 module-name = "voice"
 
+# torch с PyPI под Linux тянет CUDA (несколько ГБ); нам нужна только версия для CPU
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu" }]
+torchaudio = [{ index = "pytorch-cpu" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
 [tool.ruff]
 line-length = 100
 target-version = "py312"
@@ -64,9 +77,16 @@ python_version = "3.12"
 strict = true
 files = ["src", "tests"]
 
-# у faster-whisper и onnxruntime нет аннотаций типов
+# у faster-whisper, onnxruntime и pyannote нет аннотаций типов; torch может быть не установлен
 [[tool.mypy.overrides]]
-module = ["faster_whisper", "faster_whisper.*", "onnxruntime", "onnxruntime.*"]
+module = [
+    "faster_whisper",
+    "faster_whisper.*",
+    "onnxruntime",
+    "onnxruntime.*",
+    "pyannote.*",
+    "torch",  # ставится только с --extra diarize
+]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

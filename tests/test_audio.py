@@ -70,7 +70,7 @@ def test_transcribe_with_fake_model(fake_model: FakeWhisperModel) -> None:
 
 @pytest.mark.slow
 def test_real_tiny_model_on_silence(audio_file: Path) -> None:
-    """Настоящая модель tiny: на тишине VAD должен отрезать всё и не выдумать текст."""
+    """Настоящая модель tiny: на тишине VAD должен отрезать все и не выдумать текст."""
     segments = transcribe(load_model("tiny"), audio_file)
     assert segments == []
 

@@ -11,7 +11,7 @@ repos:
       - id: check-added-large-files
         args: ["--maxkb=1000"]
 
-  # ruff и mypy берём из окружения uv, чтобы версии совпадали с uv.lock
+  # ruff и mypy берем из окружения uv, чтобы версии совпадали с uv.lock
   - repo: local
     hooks:
       - id: ruff-check

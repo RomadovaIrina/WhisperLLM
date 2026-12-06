@@ -1,5 +1,3 @@
-"""Распознавание речи через faster-whisper с отсечением тишины (VAD)."""
-
 import logging
 import time
 from pathlib import Path
@@ -12,12 +10,11 @@ logger = logging.getLogger(__name__)
 
 
 def load_model(name: str, cpu_threads: int = 0) -> WhisperModel:
-    """Загрузить модель whisper (tiny / base / small) для CPU. При первом запуске скачивается.
+    """Загрузить модель whisper (tiny / base / small) для CPU.
 
-    cpu_threads=0 — значение по умолчанию CTranslate2 (4 потока).
-    Сначала берём модель из локального кэша без обращения к сети: иначе faster-whisper при каждой
-    загрузке спрашивает Hugging Face о версии модели, и при плохой сети это подвисало до ~100 с
-    (замечено на замерах с несколькими процессами — каждый грузит свою модель).
+    cpu_threads=0, значение по умолчанию CTranslate2 (4 потока).
+    Сначала берем модель из локального кэша без обращения к сети: иначе faster-whisper при каждой
+    загрузке спрашивает Hugging Face о версии модели
     """
     from huggingface_hub.errors import LocalEntryNotFoundError
 
@@ -30,10 +27,9 @@ def load_model(name: str, cpu_threads: int = 0) -> WhisperModel:
 
 
 def transcribe(model: WhisperModel, wav: Path, language: str | None = None) -> list[Segment]:
-    """Распознать WAV-файл и вернуть сегменты с тайм-кодами."""
     started = time.perf_counter()
     raw_segments, info = model.transcribe(str(wav), language=language, vad_filter=True)
-    # raw_segments — генератор: распознавание реально идёт, пока мы по нему итерируемся
+    # raw_segments — генератор: распознавание реально идет, пока мы по нему итерируемся
     segments = [Segment(start=s.start, end=s.end, text=s.text.strip()) for s in raw_segments]
     logger.info(
         "transcribed",

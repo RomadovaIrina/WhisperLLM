@@ -71,10 +71,10 @@ def test_content_question_cites_supporting_window(
     show(question, answer)
     weather = window_with(segments, "ливень")
     # 1) запись не влезла в промпт: e5 выбрала окна, и окно про погоду среди них,
-    #    хотя слова «погода» в нём нет (а в английском вопросе — и языка общего нет)
+    #    хотя слова «погода» в нем нет (а в английском вопросе — и языка общего нет)
     assert len(answer.sources) < len(segments)
     assert weather in [w.start for w in answer.sources]
-    # 2) ссылка ведёт именно на это окно
+    # 2) ссылка ведет именно на это окно
     assert [c.start for c in answer.citations] == [weather]
     words = ["ливень", "ливн", "rain", "storm", "дожд", "ветер", "wind"]
     assert any(w in answer.text.lower() for w in words), answer.text
@@ -133,7 +133,7 @@ def test_tasks(llm: LLM) -> None:
     )
     olga = [t for t in tasks if t.source and t.source.start == window_with(segments, "Ольга")]
     assert olga and "договор" in olga[0].text.lower()
-    # точность маленькой модели низкая (лишние «задачи»), поэтому её только записываем в лог
+    # точность маленькой модели низкая (лишние «задачи»), поэтому ее только записываем в лог
 
 
 def test_no_tasks_in_lecture(llm: LLM) -> None:
@@ -154,7 +154,7 @@ def test_summary_points_cite_their_windows(llm: LLM, embedder: E5Embedder) -> No
     # просили 3-7 пунктов, qwen2.5:1.5b пишет больше (на 18 тем — 14), поэтому только нижняя граница
     assert len(points) >= 3
     assert all(p.source is not None for p in points)
-    assert len({p.source.start for p in points if p.source}) >= 3  # не всё в одно окно
+    assert len({p.source.start for p in points if p.source}) >= 3  # не все в одно окно
     # пункт подтверждается своим окном: у них есть общие слова (с точностью до окончаний)
     supported = [p for p in points if p.source and stems(p.text) & stems(p.source.text)]
     assert len(supported) >= 0.8 * len(points)

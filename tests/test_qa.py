@@ -21,7 +21,7 @@ from .conftest import FakeEmbedder, FakeLLM, RuleLLM
 
 @pytest.fixture
 def meeting() -> list[Segment]:
-    """~3 минуты планёрки; окна по 45 секунд совпадают с сегментами."""
+    """~3 минуты планерки; окна по 45 секунд совпадают с сегментами."""
     return [
         Segment(0, 20, "Добрый день, начинаем планёрку."),
         Segment(20, 50, "Завтра обещают сильный дождь."),
@@ -76,7 +76,7 @@ def test_ask_cites_by_words_without_embedder(meeting: list[Segment]) -> None:
 def test_ask_ignores_wrong_timestamp_from_model(
     meeting: list[Segment], embedder: FakeEmbedder
 ) -> None:
-    # настоящая Qwen-1.5B путала тайм-коды; ссылка всё равно на окно, где говорят о дожде
+    # настоящая Qwen-1.5B путала тайм-коды; ссылка все равно на окно, где говорят о дожде
     answer = ask(FakeLLM("Будет дождь [00:50]."), meeting, "Что с погодой?", embedder=embedder)
     assert [c.start for c in answer.citations] == [20]
 
@@ -124,7 +124,7 @@ def test_grounded(retell: str, expected: str) -> None:
 
 
 def test_deadline_is_not_a_moment_of_recording(meeting: list[Segment]) -> None:
-    # «к 12:00» — срок; раньше код искал момент 12:00 в трёхминутной записи и отвечал «нет такого»
+    # «к 12:00» — срок; раньше код искал момент 12:00 в трехминутной записи и отвечал «нет такого»
     answer = ask(FakeLLM("Иван подготовит отчёт к пятнице."), meeting, "Что сделать к 12:00?")
     assert answer.found
     assert answer.text == "Иван подготовит отчёт к пятнице."
@@ -198,7 +198,7 @@ def test_empty_transcript() -> None:
         ("Question: What?\nAnswer: Rain.", "Rain."),
         ("- пункт", "пункт"),
         ("2) пункт", "пункт"),
-        ("На 07:50 говорили о ценах.", "На 07:50 говорили о ценах."),  # время в ответе остаётся
+        ("На 07:50 говорили о ценах.", "На 07:50 говорили о ценах."),  # время в ответе остается
         ('"За церемонию. Были разногласия."', "За церемонию. Были разногласия."),
         ("«Ответ в кавычках»", "Ответ в кавычках"),
         (
@@ -257,7 +257,7 @@ def test_bullets_keep_real_times(line: str, expected: str) -> None:
 
 
 def test_bullets_drop_repeated_and_cut_off_points() -> None:
-    # настоящий ответ Qwen-3B на записи из несвязанных фраз FLEURS (сокращён)
+    # настоящий ответ Qwen-3B на записи из несвязанных фраз FLEURS (сокращен)
     text = (
         "- Древний Китай и династии.\n"
         + "- Переносчик болезней свиньи и человек.\n" * 30
@@ -406,7 +406,7 @@ def test_tasks_in_mixed_window_are_separate_and_checked(mixed_window: list[Segme
 
 
 def test_facts_do_not_become_tasks(mixed_window: list[Segment]) -> None:
-    # модель назвала задачей новость: проверка по фразе её отбрасывает
+    # модель назвала задачей новость: проверка по фразе ее отбрасывает
     llm = RuleLLM({"Фрагмент:": "ЗАДАЧА: Отдел — открываемость писем — двадцать два процента"})
     assert extract_tasks(llm, mixed_window) == []
     # кандидат без общих слов с записью даже не проверяется

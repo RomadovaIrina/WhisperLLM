@@ -1,8 +1,3 @@
-"""Окна транскрипта: сегменты whisper (обычно по 2-10 секунд) склеиваются в куски до ~45 секунд.
-
-Модели проще ссылаться на время по крупным кускам, а в UI такой кусок удобно прослушать.
-"""
-
 from dataclasses import dataclass
 
 from voice.transcript.export import clock
@@ -48,12 +43,17 @@ def group_windows(segments: list[Segment], max_seconds: float = 45.0) -> list[Wi
 
 
 def merge(segments: list[Segment]) -> Window:
-    text = " ".join(s.text for s in segments if s.text)
-    return Window(start=segments[0].start, end=segments[-1].end, text=text)
+    parts, previous = [], ""
+    for s in segments:
+        if not s.text:
+            continue
+        # имя говорящего (если есть) — когда он сменился: модель видит, кто что сказал
+        parts.append(f"{s.speaker}: {s.text}" if s.speaker and s.speaker != previous else s.text)
+        previous = s.speaker
+    return Window(start=segments[0].start, end=segments[-1].end, text=" ".join(parts))
 
 
 def format_window(window: Window) -> str:
-    """'[12:30-13:15] текст' — в таком виде окна попадают в промпт."""
     return f"[{clock(window.start)}-{clock(window.end)}] {window.text}"
 
 

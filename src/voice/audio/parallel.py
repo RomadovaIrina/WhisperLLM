@@ -1,16 +1,3 @@
-"""Параллельная транскрипция длинных записей.
-
-1. Декодируем запись в массив отсчётов (16 кГц, моно).
-2. VAD из faster-whisper (Silero) находит участки речи; режем запись на куски по ~2 минуты
-   только в паузах, чтобы не разрезать слово.
-3. Куски распознаются в ProcessPoolExecutor: каждый процесс один раз загружает модель
-   (initializer) и потом берёт куски по очереди.
-4. Тайм-коды сегментов сдвигаются на начало куска — получаем время от начала исходной записи.
-
-Почему процессы, а не потоки: каждому процессу — своя копия модели и свои потоки CTranslate2.
-Цена — память: модель загружается в каждый процесс (см. замеры в benchmarks/parallel.md).
-"""
-
 import logging
 import multiprocessing
 import time
@@ -39,10 +26,8 @@ class Chunk:
 
 
 def plan_chunks(speech: list[tuple[float, float]], max_seconds: float) -> list[Chunk]:
-    """Склеить участки речи в куски не длиннее max_seconds; границы — только в паузах.
-
-    Участок речи длиннее max_seconds становится отдельным куском (VAD сам режет такие участки,
-    если задать ему max_speech_duration_s).
+    """Склеить участки речи в куски не длиннее max_seconds
+    Участок речи длиннее max_seconds становится отдельным куском
     """
     chunks: list[Chunk] = []
     for start, end in speech:
@@ -54,7 +39,7 @@ def plan_chunks(speech: list[tuple[float, float]], max_seconds: float) -> list[C
 
 
 def find_speech(audio: Audio, max_seconds: float) -> list[tuple[float, float]]:
-    """Участки речи (начало, конец) в секундах — VAD Silero из faster-whisper."""
+
     from faster_whisper.vad import VadOptions, get_speech_timestamps
 
     options = VadOptions(min_silence_duration_ms=500, max_speech_duration_s=max_seconds)
@@ -62,13 +47,10 @@ def find_speech(audio: Audio, max_seconds: float) -> list[tuple[float, float]]:
     return [(s["start"] / SAMPLE_RATE, s["end"] / SAMPLE_RATE) for s in stamps]
 
 
-# --- то, что выполняется в процессах-исполнителях ---
-
 _model: Any = None  # своя модель в каждом процессе
 
 
 def init_worker(model_name: str, cpu_threads: int) -> None:
-    """Вызывается один раз при старте процесса: загрузить модель."""
     global _model
     from voice.audio.transcribe import load_model
 
@@ -81,13 +63,9 @@ def transcribe_chunk(audio: Audio, offset: float, language: str | None) -> list[
     return [Segment(offset + s.start, offset + s.end, s.text.strip()) for s in raw]
 
 
-# --- то, что выполняется в основном процессе ---
-
-# Процессы всегда запускаются заново (spawn), как на Windows. На Linux по умолчанию fork —
-# копия родителя со всеми его потоками; в сервере (uvicorn, onnxruntime) это может зависнуть.
 process_pool = partial(ProcessPoolExecutor, mp_context=multiprocessing.get_context("spawn"))
 
-Progress = Callable[[int, int], None]  # (готово кусков, всего кусков)
+Progress = Callable[[int, int], None]
 
 
 def transcribe_parallel(
@@ -100,11 +78,7 @@ def transcribe_parallel(
     on_progress: Progress | None = None,
     pool: Callable[..., Executor] = process_pool,
 ) -> list[Segment]:
-    """Распознать запись в workers процессах. on_progress вызывается после каждого куска.
-
-    language=None — каждый кусок определяет язык сам; для одноязычной записи лучше задать язык.
-    pool — подменяется в тестах на ThreadPoolExecutor.
-    """
+    """Распознать запись в workers процессах. on_progress вызывается после каждого фрагмента"""
     from faster_whisper import decode_audio
 
     started = time.perf_counter()
@@ -135,7 +109,7 @@ def transcribe_parallel(
             if on_progress:
                 on_progress(done, len(chunks))
 
-    segments.sort(key=lambda s: s.start)  # куски заканчиваются в произвольном порядке
+    segments.sort(key=lambda s: s.start)  # фрагменты заканчиваются в произвольном порядке
     logger.info(
         "transcribed in parallel",
         extra={

@@ -59,6 +59,7 @@ class Fragment(BaseModel):
     start: float = Field(description="начало, секунды от начала записи")
     end: float
     text: str
+    speaker: str = Field("", description="кто говорит; пусто, если диаризация выключена")
 
 
 class TranscriptInfo(BaseModel):
@@ -109,7 +110,8 @@ class SearchHit(BaseModel):
 
 
 def fragment(w: Window | Segment) -> Fragment:
-    return Fragment(start=w.start, end=w.end, text=w.text)
+    speaker = w.speaker if isinstance(w, Segment) else ""
+    return Fragment(start=w.start, end=w.end, text=w.text, speaker=speaker)
 
 
 def points_out(points: list[Point]) -> PointsOut:

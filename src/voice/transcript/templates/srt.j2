@@ -1,5 +1,5 @@
 {% for s in segments %}{{ loop.index }}
 {{ s.start|srt_time }} --> {{ s.end|srt_time }}
-{{ s.text }}
+{% if s.speaker %}{{ s.speaker }}: {% endif %}{{ s.text }}
 
 {% endfor %}

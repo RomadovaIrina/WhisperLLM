@@ -1,5 +1,3 @@
-"""HTTP API: настоящий FastAPI через TestClient, но whisper и LLM подменены."""
-
 import time
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
@@ -159,7 +157,7 @@ def test_ask_with_citation(client: TestClient, transcript_id: int, llm: FakeLLM)
     assert body["found"] is True
     # окна по 45 с: [0-5], [5-50], [50-100]; ответ — из окна про дождь
     assert body["citations"] == [
-        {"start": 5.0, "end": 50.0, "text": "Завтра обещают дождь и сильный ветер."}
+        {"start": 5.0, "end": 50.0, "text": "Завтра обещают дождь и сильный ветер.", "speaker": ""}
     ]
     assert "дождь" in llm.calls[0][1]
 
@@ -193,7 +191,7 @@ def test_summary_and_tasks(settings: Settings, transcript_id: int) -> None:
         tasks = client.post(f"/transcripts/{transcript_id}/tasks").json()["points"]
         assert tasks[0]["text"] == "Ольга — отчёт"
         assert len(tasks) == 1
-        assert tasks[0]["source"]["start"] == 50.0  # фраза, где Ольге поручили отчёт
+        assert tasks[0]["source"]["start"] == 50.0  # фраза, где Ольге поручили отчет
 
 
 def test_empty_transcript(client: TestClient, settings: Settings) -> None:

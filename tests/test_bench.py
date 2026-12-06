@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from voice.bench import fleurs, parallel
+from voice.bench import commonvoice, fleurs, parallel
 from voice.bench.parallel import MemoryPeak, Run, combine
 from voice.bench.parallel import table as parallel_table
 from voice.bench.wer import Result, corpus_wer, normalize
@@ -93,11 +93,40 @@ def test_load_seconds_and_fetch(monkeypatch: pytest.MonkeyPatch, tsv: Path, tmp_
     monkeypatch.setattr(
         fleurs, "download", lambda lang, split, f: tsv if f.endswith(".tsv") else archive
     )
-    # по порядку имён: a — 1 с (последняя строка с a.wav), b — 3 с; набираем не меньше 4 секунд
+    # по порядку имен: a — 1 с (последняя строка с a.wav), b — 3 с; набираем не меньше 4 секунд
     rows = fleurs.load_seconds("ru", 4, cache_dir=tmp_path / "cache")
     assert [r.file for r in rows] == ["a.wav", "b.wav"]
     assert all(r.path and r.path.read_bytes() == r.file[0].encode() for r in rows)
     assert len(fleurs.load("ru", n=2, seed=1, cache_dir=tmp_path / "cache")) == 2
+
+
+def test_commonvoice_reads_columns_by_header_and_measures_audio(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    tsv = tmp_path / "test.tsv"
+    tsv.write_text(
+        "client_id\tpath\tsentence_id\tsentence\tup_votes\n"
+        'x\tb.mp3\t1\tОн сказал "да".\t2\n'
+        "y\ta.mp3\t2\tВторая фраза.\t3\n"
+        "z\tc.mp3\t3\t\t0\n",  # без эталона — пропускаем
+        encoding="utf-8",
+    )
+    rows = commonvoice.read_tsv(tsv)
+    assert [(r.file, r.reference) for r in rows] == [
+        ("b.mp3", 'Он сказал "да".'),
+        ("a.mp3", "Вторая фраза."),
+    ]
+
+    archive = tmp_path / "ru_test_0.tar"  # у Common Voice архив без сжатия
+    with tarfile.open(archive, "w") as tar:
+        for name, seconds in [("a.mp3", 1.0), ("b.mp3", 2.0)]:
+            wav = tmp_path / "src" / name
+            write_wav(wav, seconds)  # содержимое — wav: decode_audio смотрит на данные, не на имя
+            tar.add(wav, arcname=f"ru_test_0/{name}")
+    monkeypatch.setattr(commonvoice, "download", lambda f: tsv if f.endswith(".tsv") else archive)
+    loaded = commonvoice.load("ru", n=None, cache_dir=tmp_path / "cache")
+    assert [(r.file, r.seconds) for r in loaded] == [("a.mp3", 1.0), ("b.mp3", 2.0)]
+    assert all(r.path and r.path.parent == tmp_path / "cache/ru/test" for r in loaded)
 
 
 HARDWARE = {"cpu": "CPU", "physical_cores": 4, "logical_cores": 8, "ram_gb": 16, "os": "OS"}
@@ -201,7 +230,7 @@ def test_llm_benchmark_scores_with_fake_model() -> None:
 
     from .conftest import FakeLLM
 
-    # модель на всё отвечает «НЕТ ОТВЕТА»: верен вопрос про Марс и вопрос «что было на 07:50» —
+    # модель на все отвечает «НЕТ ОТВЕТА»: верен вопрос про Марс и вопрос «что было на 07:50» —
     # пересказ «НЕТ ОТВЕТА» не опирается на фрагмент, и вместо него показана цитата фрагмента
     result = bench_llm.measure(FakeLLM("НЕТ ОТВЕТА"), "fake", embedder=None)
     correct = [q.question for q in result.qa if q.correct]

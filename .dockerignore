@@ -10,6 +10,8 @@ data
 models
 tests
 benchmarks
+README.md
+docs
 htmlcov
 .coverage
 Dockerfile

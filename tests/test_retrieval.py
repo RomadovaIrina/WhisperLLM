@@ -139,7 +139,7 @@ def test_select_semantic_when_long(windows: list[Window], embedder: FakeEmbedder
 
 
 def test_semantic_trim_drops_least_relevant(windows: list[Window], embedder: FakeEmbedder) -> None:
-    # оба погодных окна не влезают: остаётся самое близкое (окно 3), хоть оно и позже
+    # оба погодных окна не влезают: остается самое близкое (окно 3), хоть оно и позже
     question = "Нужен ли зонт, какая погода?"
     ctx = select_context(windows, question, max_chars=80, embedder=embedder, top_k=2)
     assert ctx.windows == [windows[3]]

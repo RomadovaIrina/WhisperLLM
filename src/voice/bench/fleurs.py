@@ -1,9 +1,4 @@
-"""Воспроизводимая выборка из google/fleurs: аудио + эталонные расшифровки.
-
-Без библиотеки datasets: скачиваем с Hugging Face два файла на язык —
-test.tsv (расшифровки) и audio/test.tar.gz (wav 16 кГц), — и достаём из архива только нужные.
-Версия датасета зафиксирована (FLEURS_REVISION), выборка — по seed: у всех одинаковые id.
-"""
+"""Воспроизводимая выборка из google/fleurs: аудио + эталонные расшифровки"""
 
 import logging
 import random
@@ -26,11 +21,11 @@ class Utterance:
     file: str  # имя wav-файла в архиве FLEURS, он же id в выборке
     reference: str  # эталон: raw_transcription (с регистром, пунктуацией и цифрами)
     seconds: float
-    path: Path | None = None  # где лежит wav после распаковки
+    path: Path | None = None
 
 
 def read_tsv(path: Path) -> list[Utterance]:
-    """Колонки FLEURS: id, имя файла, raw transcription, transcription, символы, отсчёты, пол."""
+    """Колонки FLEURS: id, имя файла, raw transcription, transcription, символы, отсчеты, пол."""
     rows = []
     for line in path.read_text(encoding="utf-8").splitlines():
         cols = line.split("\t")
@@ -41,7 +36,6 @@ def read_tsv(path: Path) -> list[Utterance]:
 
 
 def sample(rows: list[Utterance], n: int | None, seed: int) -> list[Utterance]:
-    """n случайных записей по seed (без повторов файлов), по порядку имён. None — все."""
     unique = sorted({r.file: r for r in rows}.values(), key=lambda r: r.file)
     if n is None or n >= len(unique):
         return unique
@@ -50,14 +44,10 @@ def sample(rows: list[Utterance], n: int | None, seed: int) -> list[Utterance]:
 
 
 def extract(archive: Path, names: set[str], out_dir: Path) -> int:
-    """Достать из tar.gz только файлы с именами из names.
-
-    Архив скачан из интернета, поэтому не используем extractall: пишем каждый файл сами,
-    под его коротким именем, в out_dir — пути вида ../../ из архива ничего не испортят.
-    """
+    """Достать из tar (FLEURS — tar.gz, Common Voice — без сжатия) только файлы"""
     out_dir.mkdir(parents=True, exist_ok=True)
     found = 0
-    with tarfile.open(archive, "r:gz") as tar:
+    with tarfile.open(archive) as tar:  # режим "r" сам распознает сжатие
         for member in tar:
             name = Path(member.name).name
             if not member.isfile() or name not in names:
@@ -88,7 +78,6 @@ def load(
     split: str = "test",
     cache_dir: Path = Path("data/fleurs"),
 ) -> list[Utterance]:
-    """Выборка FLEURS с распакованным аудио. Повторный вызов ничего не скачивает."""
     rows = sample(read_tsv(download(lang, split, f"{split}.tsv")), n, seed)
     return fetch(lang, rows, split, cache_dir)
 
@@ -96,7 +85,6 @@ def load(
 def load_seconds(
     lang: str, seconds: float, split: str = "test", cache_dir: Path = Path("data/fleurs")
 ) -> list[Utterance]:
-    """Первые по имени файла фразы, пока их суммарная длительность не наберёт seconds."""
     rows, total = [], 0.0
     for r in sample(read_tsv(download(lang, split, f"{split}.tsv")), None, 0):
         if total >= seconds:
@@ -107,7 +95,6 @@ def load_seconds(
 
 
 def fetch(lang: str, rows: list[Utterance], split: str, cache_dir: Path) -> list[Utterance]:
-    """Распаковать аудио для rows (если его ещё нет) и проставить пути."""
     out_dir = cache_dir / LANG_CODES[lang] / split
     missing = {r.file for r in rows if not (out_dir / r.file).exists()}
     if missing:

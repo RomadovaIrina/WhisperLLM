@@ -1,16 +1,3 @@
-"""Интерфейс командной строки.
-
-voice transcribe file.mp3 --format srt -o file.srt [--workers 4]
-voice search "погода"
-voice ask 1 "Что говорилось на 12:30?"
-voice summary 1
-voice tasks 1
-voice benchmark wer       (WER tiny/base/small на FLEURS)
-voice benchmark parallel  (1, 2, 4 процесса на часовой записи)
-voice benchmark llm       (qwen2.5:1.5b и 3b: вопросы, пересказ, задачи, конспект)
-voice serve               (веб-интерфейс http://127.0.0.1:8000/ui, API — /docs)
-"""
-
 import argparse
 import io
 import logging
@@ -43,6 +30,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--language", default=None, help="язык записи (ru, en); по умолчанию — авто")
     p.add_argument("-o", "--output", type=Path, default=None, help="файл для результата")
     p.add_argument(
+        "--speakers", action="store_true", help="подписать, кто говорит (pyannote, VOICE_DIARIZE)"
+    )
+    p.add_argument(
         "--workers",
         type=int,
         default=None,
@@ -67,7 +57,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     b = commands.add_parser("benchmark", help="замеры качества и скорости (нужен uv sync --dev)")
     bench = b.add_subparsers(dest="bench", required=True)
-    w = bench.add_parser("wer", help="WER и RTF моделей whisper на выборке FLEURS")
+    w = bench.add_parser("wer", help="WER и RTF моделей whisper на FLEURS или Common Voice")
+    w.add_argument("--dataset", default="fleurs", choices=["fleurs", "commonvoice"])
     w.add_argument("--models", nargs="+", default=["tiny", "base", "small"])
     w.add_argument("--langs", nargs="+", default=["ru", "en"], choices=["ru", "en"])
     w.add_argument("-n", type=int, default=100, help="фраз на язык")
@@ -95,6 +86,8 @@ def run_transcribe(args: argparse.Namespace, settings: Settings) -> int:
         logger.error("file not found", extra={"file": str(file)})
         return 1
 
+    if args.speakers:
+        settings = settings.model_copy(update={"diarize": True})
     wav = pending_wav(settings)
     try:
         segments = transcribe_file(
@@ -130,14 +123,12 @@ def run_search(args: argparse.Namespace, settings: Settings) -> int:
 
 
 def format_points(points: list[Point]) -> str:
-    """Пункты конспекта или задачи для терминала: «- [12:30] текст»."""
     return "\n".join(
         f"- [{clock(p.source.start)}] {p.text}" if p.source else f"- {p.text}" for p in points
     )
 
 
 def run_llm_command(args: argparse.Namespace, settings: Settings) -> int:
-    """Команды ask / summary / tasks: достать транскрипт из базы и спросить LLM."""
     conn = db.connect(settings.db_path)
     segments = db.get_segments(conn, args.id)
     conn.close()
@@ -160,7 +151,7 @@ def run_llm_command(args: argparse.Namespace, settings: Settings) -> int:
                 embedder=embedder,
                 top_k=s.search_top_k,
             )
-            # под ответом — фрагменты записи, на которых он основан (их и надо слушать)
+            # под ответом фрагменты записи, на которых он основан
             text = answer.text + "".join(
                 f"\n  [{clock(c.start)}-{clock(c.end)}] {c.text}" for c in answer.citations
             )
@@ -183,12 +174,12 @@ def run_llm_command(args: argparse.Namespace, settings: Settings) -> int:
 
 
 def run_benchmark(args: argparse.Namespace, settings: Settings) -> int:
-    # импорт здесь: модулям замеров нужны jiwer и psutil из dev-зависимостей
     if args.bench == "wer":
         from voice.bench import wer
 
-        wer.run(args.models, args.langs, args.n, args.seed, args.threads, args.out)
-        sys.stdout.write((args.out / "wer.md").read_text(encoding="utf-8"))
+        wer.run(args.models, args.langs, args.n, args.seed, args.threads, args.out, args.dataset)
+        out_name = wer.DATASETS[args.dataset][3]
+        sys.stdout.write((args.out / f"{out_name}.md").read_text(encoding="utf-8"))
     elif args.bench == "llm":
         from voice.bench import llm
 
@@ -216,14 +207,12 @@ def run_serve(args: argparse.Namespace, settings: Settings) -> int:
     from voice.api.app import create_app
 
     host, port = args.host or settings.api_host, args.port or settings.api_port
-    # log_config=None: uvicorn пишет через наш JSON-логгер, а не через свой формат
+    # uvicorn пишет через наш JSON-логгер
     uvicorn.run(create_app(settings, ui=True), host=host, port=port, log_config=None)
     return 0
 
 
 def use_utf8_stdout() -> None:
-    """Вывод в файл (voice ... > out.txt) на Windows идёт в кодировке cp1251, и символы вроде
-    «×» или иероглифов в транскрипте роняли команду с UnicodeEncodeError. Пишем всегда UTF-8."""
     if isinstance(sys.stdout, io.TextIOWrapper):
         sys.stdout.reconfigure(encoding="utf-8")
 
@@ -244,7 +233,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return run_benchmark(args, settings)
     if args.command == "serve":
         return run_serve(args, settings)
-    return 1  # сюда не попадём: argparse сам ругается на неизвестную команду
+    return 1  # сюда не попадем: argparse сам ругается на неизвестную команду
 
 
 if __name__ == "__main__":
