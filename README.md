@@ -28,6 +28,12 @@ docker compose up -d --no-build
 
 Готовый образ `ghcr.io/romadovairina/whisperllm:latest` собран для `linux/amd64` и скачивается без входа в реестр. Чтобы собрать образ из текущей рабочей копии, используйте `docker compose up -d --build`.
 
+Тот же образ доступен на [Docker Hub](https://hub.docker.com/r/romadovairina04/whisperllm). Его можно скачать отдельно:
+
+```bash
+docker pull romadovairina04/whisperllm:latest
+```
+
 После запуска:
 
 - веб-интерфейс: http://127.0.0.1:8000/ui/
